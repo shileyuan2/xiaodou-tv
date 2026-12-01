@@ -1,7 +1,7 @@
 {
-  "versionCode": 32,
-  "versionName": "5.0",
-  "apk": "release/xiaodou-v5.0.apk",
-  "changelog": "v5.0\n· 打开 App 输入法自动待命：直接按语音键说话，不用先按确认\n· 收到文字后键盘自动收起\n· 设置里可关掉\"打开即待命\"",
-  "size": 962957
+  "versionCode": 33,
+  "versionName": "5.1",
+  "apk": "release/xiaodou-v5.1.apk",
+  "changelog": "v5.1\n· 修好\"第二句又要按确认\"：答完后自动把输入法重新挂上，随时可按语音键\n· 输入法保持待命但不显示键盘\n· 每 1.5 秒自检一次，掉线自动接回",
+  "size": 963259
 }

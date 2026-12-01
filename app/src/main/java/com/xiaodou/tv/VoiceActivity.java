@@ -111,7 +111,10 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             tvAnswer.setText("先按遥控器的「菜单键」进设置，把 DeepSeek 的 Key 填上。\n填好回来，按确认键就能说话。");
             return;
         }
-        if (Config.getBool(this, Config.K_AUTO_ARM, true)) armIme();
+        if (Config.getBool(this, Config.K_AUTO_ARM, true)) {
+            armIme();
+            ui.postDelayed(keepArmed, 1500);
+        }
         idle("直接按遥控器语音键说话 · 不用先按确认");
     }
 
@@ -129,6 +132,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         tvStatus.setText("待命");
         if (hint != null) tvAnswer.setText(hint);
         dot.setAlpha(0.45f);
+        ui.postDelayed(this::armImeQuiet, 250);
     }
 
     /**
@@ -154,6 +158,39 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             }
         }, 350);
     }
+
+    /**
+     * 静默重新武装：让输入连接一直挂在我们身上（语音键才会走输入法），
+     * 但不把键盘显示出来。
+     */
+    private void armImeQuiet() {
+        if (etInput == null || !Config.getBool(this, Config.K_AUTO_ARM, true)) return;
+        etInput.setFocusable(true);
+        etInput.setFocusableInTouchMode(true);
+        if (!etInput.hasFocus()) etInput.requestFocus();
+        if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(true);
+        etInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        try {
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.restartInput(etInput);
+                etInput.postDelayed(() -> imm.hideSoftInputFromWindow(etInput.getWindowToken(), 0), 120);
+            }
+        } catch (Exception ignore) {
+        }
+    }
+
+    /** 每隔一会儿静默重挂一次，保证随时按语音键都能进字 */
+    private final Runnable keepArmed = new Runnable() {
+        @Override
+        public void run() {
+            if (destroyed) return;
+            if (state == IDLE) armImeQuiet();
+            ui.postDelayed(this, 1500);
+        }
+    };
 
     private void applyImePolicy() {
         if (etInput == null) return;
@@ -410,6 +447,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         tvAnswer.setText(text);
         if (svAnswer != null) svAnswer.post(() -> svAnswer.fullScroll(android.view.View.FOCUS_DOWN));
         dot.setAlpha(0.45f);
+        ui.postDelayed(this::armImeQuiet, 250);
         if (Config.getBool(this, Config.K_TTS, true)) {
             TtsSpeaker.get(this).speak(text);
         }
@@ -480,6 +518,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
 
     @Override
     protected void onDestroy() {
+        ui.removeCallbacks(keepArmed);
         destroyed = true;
         if (audio != null) {
             audio.stop();
