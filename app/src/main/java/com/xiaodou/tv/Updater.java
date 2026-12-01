@@ -96,31 +96,43 @@ public class Updater {
         new Thread(() -> {
             String repo = repo(ctx);
             String lastErr = "没有可用的更新源";
+            JSONObject best = null;
+            String bestFrom = null;
+            // 各镜像 CDN 缓存进度不一致：全部走一遍取最大版本号，避免把新版误判成"已是最新"
             for (String url : mirrorUrls(repo, "update.json")) {
                 try {
-                    Request req = new Request.Builder().url(url)
-                            .addHeader("Cache-Control", "no-cache").build();
+                    String reqUrl = isDirect(url) ? url
+                            : url + (url.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis();
+                    Request req = new Request.Builder().url(reqUrl)
+                            .addHeader("Cache-Control", "no-cache, no-store")
+                            .addHeader("Pragma", "no-cache").build();
                     try (Response r = HTTP.newCall(req).execute()) {
                         if (!r.isSuccessful() || r.body() == null) {
                             lastErr = url + " → HTTP " + r.code();
                             continue;
                         }
-                        String s = r.body().string();
-                        JSONObject o = new JSONObject(s);
-                        if (o.has("versionCode")) {
-                            final JSONObject fo = o;
-                            final String fu = url;
-                            ui(() -> cb.onResult(fo, fu));
-                            return;
+                        JSONObject o = new JSONObject(r.body().string());
+                        if (!o.has("versionCode")) {
+                            lastErr = "清单格式不对";
+                            continue;
                         }
-                        lastErr = "清单格式不对";
+                        if (best == null || o.optInt("versionCode", 0) > best.optInt("versionCode", 0)) {
+                            best = o;
+                            bestFrom = url;
+                        }
                     }
                 } catch (Exception e) {
                     lastErr = e.getClass().getSimpleName();
                 }
             }
+            final JSONObject fb = best;
+            final String fu = bestFrom;
             final String fe = lastErr;
-            ui(() -> cb.onFail(fe));
+            if (fb != null) {
+                ui(() -> cb.onResult(fb, fu));
+            } else {
+                ui(() -> cb.onFail(fe));
+            }
         }, "update-check").start();
     }
 

@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
-  "apk": "release/xiaodou-v1.7.apk",
-  "changelog": "v1.7\n· 修复升级后仍显示旧接口（硅基流动/SenseVoice）的问题\n· 设置页默认值统一为 DeepSeek\n· 更新源修正为 GitHub 仓库"
+  "versionCode": 9,
+  "versionName": "1.8",
+  "apk": "release/xiaodou-v1.8.apk",
+  "changelog": "v1.8\n· 修复升级后设置里仍显示旧接口（硅基流动 / SenseVoice）的问题\n· 语音识别、对话、播报默认全部 DeepSeek\n· 检查更新改为遍历全部线路取最大版本号，不再被 CDN 缓存误判"
 }
