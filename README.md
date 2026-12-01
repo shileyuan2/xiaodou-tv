@@ -126,7 +126,38 @@ adb install -r app-debug.apk
 
 ---
 
-## 八、改它
+## 八、更新与发版
+
+### 电视上怎么更新
+
+首页有 **检查更新** 按钮。它会去仓库读 `update.json`，比较版本号，有新版就弹窗，点一下就下载并拉起安装。
+
+下载过程会**依次尝试多个镜像**，哪个通就用哪个：
+
+1. `ghproxy.net` 加速
+2. `gh-proxy.com` 加速
+3. `cdn.jsdelivr.net`（jsDelivr CDN）
+4. `raw.githubusercontent.com` 直连
+
+国内直连 GitHub 经常抽风，所以把加速站排在前面。全部失败才会报错。
+
+仓库地址在设置页最下面可以改，格式 `用户名/仓库名`。
+
+### 发一个新版本
+
+```bash
+python3 scripts/release.py 1.2 "这次改了什么"
+```
+
+脚本会自动：版本号 +1 → 重写 `update.json` → 构建 release APK → commit → 打 tag → 推送。
+
+推上去之后 GitHub Actions 自动跑：编译、创建 Release、把 APK 和 `update.json` 一起挂上去。电视上点检查更新就能收到。
+
+签名用的是仓库里自带的 `signing/debug.keystore`，本地和 CI 完全一致，所以能直接覆盖安装，不会出现"签名冲突装不上"。
+
+---
+
+## 九、改它
 
 工程就是标准 Android 项目，Kotlin/Java 都有，直接 Android Studio 打开 `XiaoDouTV` 目录。
 
@@ -134,11 +165,11 @@ adb install -r app-debug.apk
 
 ---
 
-## 九、工程结构
+## 十、工程结构
 
 ```
 app/src/main/java/com/xiaodou/tv/
-├── MainActivity.java        首页自检
+├── MainActivity.java        首页自检 + 检查更新
 ├── SettingsActivity.java    接口配置
 ├── VoiceActivity.java       对话主界面（听→想→做→说）
 ├── WakeService.java         常驻待命，抢麦 + 唤醒词检测
@@ -148,6 +179,8 @@ app/src/main/java/com/xiaodou/tv/
 ├── AsrClient.java           语音识别
 ├── LlmClient.java           大模型 + function calling
 ├── ToolExecutor.java        工具落地执行
+├── Updater.java             检查更新 + 多镜像下载
+├── ApkFileProvider.java     安装包共享
 ├── TtsSpeaker.java          语音播报
 └── Config.java              配置存储
 ```
