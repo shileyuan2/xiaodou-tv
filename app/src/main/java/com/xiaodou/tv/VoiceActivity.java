@@ -164,11 +164,11 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN");
-        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "请说话");
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "直接说话，不用再按语音键");
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         try {
             state = WORKING;
-            tvStatus.setText("请对着遥控器说话…");
+            tvStatus.setText("直接对着遥控器说话 · 别再按语音键");
             tvAnswer.setText("");
             tvUser.setText("");
             tvLog.setText("");
@@ -190,7 +190,9 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             if (list != null && !list.isEmpty()) text = list.get(0);
         }
         if (text == null || text.trim().isEmpty()) {
-            idle("没听清，再按一次确认键");
+            state = IDLE;
+            tvStatus.setText("这次没接到文字");
+            tvAnswer.setText("没拿到识别结果。\n\n再来一次，注意顺序：\n按确认键 → 屏幕弹出语音界面 → 直接对着遥控器说话 → 说完停一下\n中间不要再按语音键，那会让小爱把话接走。");
             return;
         }
         final String clean = text.trim();
@@ -379,7 +381,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             case KeyEvent.KEYCODE_VOICE_ASSIST:
             case KeyEvent.KEYCODE_ASSIST:
             case KeyEvent.KEYCODE_SEARCH:
-                startSpeech();
+                if (state == IDLE) startSpeech();
                 return true;
             case KeyEvent.KEYCODE_MENU:
             case KeyEvent.KEYCODE_SETTINGS:

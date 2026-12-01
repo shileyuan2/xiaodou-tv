@@ -1,6 +1,6 @@
 {
-  "versionCode": 23,
-  "versionName": "4.1",
-  "apk": "release/xiaodou-v4.1.apk",
-  "changelog": "v4.1\n· 修复\"大模型接口 400 工具调用断链\"：历史里缺回执的调用整段丢弃\n· 工具执行失败也必补回执，不再断链\n· 遇到这类 400 自动先去掉工具重试一次，保证先有回答"
+  "versionCode": 24,
+  "versionName": "4.2",
+  "apk": "release/xiaodou-v4.2.apk",
+  "changelog": "v4.2\n· 按确认键后屏幕会提示\"直接说话，不用再按语音键\"\n· 识别界面已弹出时，语音键不再重复触发，避免被小爱抢走\n· 没接到文字时直接告诉你正确操作顺序"
 }
