@@ -111,10 +111,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             tvAnswer.setText("先按遥控器的「菜单键」进设置，把 DeepSeek 的 Key 填上。\n填好回来，按确认键就能说话。");
             return;
         }
-        if (Config.getBool(this, Config.K_AUTO_ARM, true)) {
-            armIme();
-            ui.postDelayed(keepArmed, 1500);
-        }
+        armIme();
         idle("直接按遥控器语音键说话 · 不用先按确认");
     }
 
@@ -156,7 +153,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             if (imm != null) {
                 imm.showSoftInput(etInput, android.view.inputmethod.InputMethodManager.SHOW_FORCED);
             }
-        }, 350);
+        }, 300);
     }
 
     /**
@@ -194,24 +191,9 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
 
     private void applyImePolicy() {
         if (etInput == null) return;
-        String mode = Config.get(this, Config.K_KEY_MODE, "auto");
-        if ("block".equals(mode)) {
-            if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(false);
-            etInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                    | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-            return;
-        }
-        if ("always".equals(mode)) {
-            if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(true);
-            etInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                    | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-            return;
-        }
-        // auto：不弹键盘，但仍保留输入连接用于语音投字
         if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(true);
-        etInput.setInputType(android.text.InputType.TYPE_NULL);
-        etInput.setFocusable(true);
-        etInput.setFocusableInTouchMode(true);
+        etInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
     }
 
     /** 把输入框里的文字交给 DeepSeek */
@@ -235,12 +217,6 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             return;
         }
         state = WORKING;
-        try {
-            android.view.inputmethod.InputMethodManager imm4 =
-                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-            if (imm4 != null) imm4.hideSoftInputFromWindow(etInput.getWindowToken(), 0);
-        } catch (Exception ignore) {
-        }
         ask(t);
     }
 
@@ -447,7 +423,6 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         tvAnswer.setText(text);
         if (svAnswer != null) svAnswer.post(() -> svAnswer.fullScroll(android.view.View.FOCUS_DOWN));
         dot.setAlpha(0.45f);
-        ui.postDelayed(this::armImeQuiet, 250);
         if (Config.getBool(this, Config.K_TTS, true)) {
             TtsSpeaker.get(this).speak(text);
         }

@@ -1,7 +1,7 @@
 {
-  "versionCode": 33,
-  "versionName": "5.1",
-  "apk": "release/xiaodou-v5.1.apk",
-  "changelog": "v5.1\n· 修好\"第二句又要按确认\"：答完后自动把输入法重新挂上，随时可按语音键\n· 输入法保持待命但不显示键盘\n· 每 1.5 秒自检一次，掉线自动接回",
-  "size": 963259
+  "versionCode": 34,
+  "versionName": "5.2",
+  "apk": "release/xiaodou-v5.2.apk",
+  "changelog": "v5.2\n· 撤掉会互相打断的自动重挂，回到已验证可用的稳定状态\n· 输入法保持常驻，语音键随时归本应用\n· 键盘会留在屏幕上（先保功能，外观后面再磨）",
+  "size": 963251
 }
