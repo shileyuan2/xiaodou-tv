@@ -1,7 +1,7 @@
 {
-  "versionCode": 29,
-  "versionName": "4.7",
-  "apk": "release/xiaodou-v4.7.apk",
-  "changelog": "v4.7\n· 界面撑满整屏，回答区占满下半屏，长回复不再放不下\n· 输入框压成固定高度，只占两行\n· 回答变长时自动滚到底，能看到最后一句",
-  "size": 959462
+  "versionCode": 31,
+  "versionName": "4.9",
+  "apk": "release/xiaodou-v4.9.apk",
+  "changelog": "v4.9\n· 新增「电视麦克风 + DeepSeek 识别」实测：录 6 秒并真发给识别接口，出结论\n· 新增「环境探测」：查默认助手、识别服务、输入法、无障碍、角色权限\n· 新增「申请成为默认语音助手」，能申请就直接试",
+  "size": 962853
 }

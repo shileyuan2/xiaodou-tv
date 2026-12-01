@@ -38,6 +38,37 @@ public class SettingsActivity extends Activity {
         android.widget.CheckBox cbRecord = findViewById(R.id.cbRecord);
         cbRecord.setChecked(Config.getBool(this, Config.K_FORCE_RECORD, false));
 
+        findViewById(R.id.btnMicAsr).setOnClickListener(v -> {
+            final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
+                    .setTitle("正在录 6 秒")
+                    .setMessage("现在对着电视正常说一句话，比如：今天天气怎么样")
+                    .setCancelable(false)
+                    .setNegativeButton("取消", null)
+                    .create();
+            dlg.show();
+            MicAsrTest.run(this, 6, report -> {
+                if (dlg.isShowing()) dlg.dismiss();
+                App.log(this, "麦克风实测：\n" + report);
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("麦克风实测结果")
+                        .setMessage(report)
+                        .setPositiveButton("知道了", null)
+                        .show();
+            });
+        });
+
+        findViewById(R.id.btnProbe).setOnClickListener(v -> {
+            String rep = DeviceProbe.report(this);
+            App.log(this, "环境探测：\n" + rep);
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("环境探测结果")
+                    .setMessage(rep)
+                    .setPositiveButton("知道了", null)
+                    .show();
+        });
+
+        findViewById(R.id.btnRole).setOnClickListener(v -> requestAssistantRole());
+
         findViewById(R.id.btnTest).setOnClickListener(v -> {
             final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
                     .setTitle("连接测试")
@@ -78,5 +109,36 @@ public class SettingsActivity extends Activity {
 
             finish();
         });
+    }
+
+    /** 试着申请系统默认助手；申请成功，语音键就有机会直接落到我们身上 */
+    private void requestAssistantRole() {
+        if (android.os.Build.VERSION.SDK_INT < 29) {
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("系统不支持")
+                    .setMessage("这台电视的安卓版本低于 10，没有「默认助手角色」这套机制，只能走输入法或识别入口。")
+                    .setPositiveButton("知道了", null).show();
+            return;
+        }
+        try {
+            android.app.role.RoleManager rm =
+                    (android.app.role.RoleManager) getSystemService(android.content.Context.ROLE_SERVICE);
+            if (rm == null || !rm.isRoleAvailable(android.app.role.RoleManager.ROLE_ASSISTANT)) {
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("这台电视没开放这个开关")
+                        .setMessage("厂商把「默认助手角色」关掉了，第三方申请不了。\n\n"
+                                + "这不是代码问题，是系统不开放。走输入法那条路更实际。")
+                        .setPositiveButton("知道了", null).show();
+                return;
+            }
+            startActivityForResult(
+                    rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_ASSISTANT), 9001);
+        } catch (Throwable t) {
+            App.log(this, "申请默认助手失败: " + t);
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("申请失败")
+                    .setMessage(String.valueOf(t))
+                    .setPositiveButton("知道了", null).show();
+        }
     }
 }
