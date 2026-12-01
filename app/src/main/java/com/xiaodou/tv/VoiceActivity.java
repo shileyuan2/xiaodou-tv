@@ -128,11 +128,32 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         dot.setAlpha(0.45f);
     }
 
-    /** 输入法策略：默认放开（遥控器语音键靠它把字送进框），可在设置里禁掉 */
+    /**
+     * 键盘策略
+     * auto（默认）：输入类型设成"不收键盘"，键盘不会被唤起，但输入连接仍在，语音键的字照样能进来
+     * block：连输入法都关掉（会让小爱抢语音，一般别用）
+     * always：允许键盘
+     */
     private void applyImePolicy() {
-        if (etInput == null || android.os.Build.VERSION.SDK_INT < 21) return;
-        boolean block = Config.getBool(this, Config.K_BLOCK_IME, false);
-        etInput.setShowSoftInputOnFocus(!block);
+        if (etInput == null) return;
+        String mode = Config.get(this, Config.K_KEY_MODE, "auto");
+        if ("block".equals(mode)) {
+            if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(false);
+            etInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+            return;
+        }
+        if ("always".equals(mode)) {
+            if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(true);
+            etInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+            return;
+        }
+        // auto：不弹键盘，但仍保留输入连接用于语音投字
+        if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(true);
+        etInput.setInputType(android.text.InputType.TYPE_NULL);
+        etInput.setFocusable(true);
+        etInput.setFocusableInTouchMode(true);
     }
 
     /** 把输入框里的文字交给 DeepSeek */
