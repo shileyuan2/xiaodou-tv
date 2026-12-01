@@ -1,6 +1,6 @@
 {
-  "versionCode": 21,
-  "versionName": "3.9",
-  "apk": "release/xiaodou-v3.9.apk",
-  "changelog": "v3.9\n· 修复\"解析失败\"：回答过长被截断时自动抢救正文，不再报错\n· 回复长度收紧到 500 token，更快出话\n· 400 错误自动去掉 thinking 参数重试一次\n· 连接测试新增\"正式对话\"一项，与 App 请求完全一致"
+  "versionCode": 22,
+  "versionName": "4.0",
+  "apk": "release/xiaodou-v4.0.apk",
+  "changelog": "v4.0\n· 键盘不再自动弹出（系统层面禁止输入框唤起软键盘）\n· 只有长按确认键才会调出键盘，松开即收起\n· 语音识别返回后强制收起键盘"
 }

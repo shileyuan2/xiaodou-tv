@@ -64,6 +64,15 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         etInput = findViewById(R.id.etInput);
         findViewById(R.id.btnSend).setOnClickListener(v -> send());
         findViewById(R.id.btnVoice).setOnClickListener(v -> startSpeech());
+        if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(false);
+        // 长按确认键才调出键盘，其余任何时候都不许自己冒出来
+        etInput.setOnLongClickListener(v -> {
+            etInput.setShowSoftInputOnFocus(true);
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showSoftInput(etInput, android.view.inputmethod.InputMethodManager.SHOW_FORCED);
+            return true;
+        });
         etInput.postDelayed(() -> {
             android.view.inputmethod.InputMethodManager imm =
                     (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
@@ -186,6 +195,13 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         }
         final String clean = text.trim();
         state = IDLE;
+        if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(false);
+        try {
+            android.view.inputmethod.InputMethodManager imm2 =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm2 != null) imm2.hideSoftInputFromWindow(etInput.getWindowToken(), 0);
+        } catch (Exception ignore) {
+        }
         tvStatus.setText("已转成文字");
         if (tvUser != null) tvUser.setText("");
         if (etInput != null) etInput.setText(clean);
