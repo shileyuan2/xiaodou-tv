@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "3.4",
-  "apk": "release/xiaodou-v3.4.apk",
-  "changelog": "v3.4\n· 检查更新改为弹窗：正在查、查到了、查失败都看得见\n· 失败时明确区分「电视没联网」和「连不上 GitHub」，并列出每条线路的错误\n· 更新失败详情进错误日志，可一键查看\n· 进页面默认焦点停在「检查更新」"
+  "versionCode": 17,
+  "versionName": "3.5",
+  "apk": "release/xiaodou-v3.5.apk",
+  "changelog": "v3.5\n· 新增可打字输入框：语音键说的话直接变成文字进框\n· 转好文字按确认键（或自动）发给 DeepSeek\n· 也可直接打字，不依赖语音\n· 遥控器语音键/搜索键同样能触发识别"
 }

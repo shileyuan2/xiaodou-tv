@@ -37,6 +37,55 @@
                 android:textSize="24sp" />
         </LinearLayout>
 
+        <EditText
+            android:id="@+id/etInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_card"
+            android:gravity="top|start"
+            android:hint="按遥控器语音键说话，说的会变成文字进这里；也可以直接打字"
+            android:imeOptions="actionSend"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:padding="20dp"
+            android:singleLine="false"
+            android:textColor="@color/tv_btn_text"
+            android:textColorHint="#5A6672"
+            android:textSize="28sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnVoice"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="@drawable/tv_btn_bg"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:text="🎤 语音输入"
+                android:textColor="@color/tv_btn_text"
+                android:textSize="22sp" />
+
+            <Button
+                android:id="@+id/btnSend"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_marginLeft="14dp"
+                android:layout_weight="1"
+                android:background="@drawable/tv_btn_bg"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:text="发送给 DeepSeek"
+                android:textColor="@color/tv_btn_text"
+                android:textSize="22sp" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/tvUser"
             android:layout_width="match_parent"
@@ -73,7 +122,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="按住语音键继续说 · 按返回键退出"
+            android:text="语音键说话 · 确认键发送 · 菜单键设置 · 返回键退出"
             android:textColor="#5A6672"
             android:textSize="18sp" />
     </LinearLayout>

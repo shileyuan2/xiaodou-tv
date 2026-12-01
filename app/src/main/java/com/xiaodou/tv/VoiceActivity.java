@@ -13,6 +13,7 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import org.json.JSONArray;
@@ -34,6 +35,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
     private static final int IDLE = 0, LISTENING = 1, WORKING = 2;
 
     private TextView tvStatus, tvUser, tvAnswer, tvLog;
+    private EditText etInput;
     private View dot;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService exec = Executors.newSingleThreadExecutor();
@@ -56,6 +58,19 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         tvUser = findViewById(R.id.tvUser);
         tvAnswer = findViewById(R.id.tvAnswer);
         tvLog = findViewById(R.id.tvLog);
+        etInput = findViewById(R.id.etInput);
+        findViewById(R.id.btnSend).setOnClickListener(v -> send());
+        findViewById(R.id.btnVoice).setOnClickListener(v -> startSpeech());
+        etInput.setOnKeyListener((v, key, ev) -> {
+            if (ev.getAction() == KeyEvent.ACTION_DOWN) {
+                if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER
+                        || key == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                    send();
+                    return true;
+                }
+            }
+            return false;
+        });
         dot = findViewById(R.id.dot);
 
         history.add(LlmClient.systemMsg(systemPrompt()));
@@ -83,6 +98,20 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         tvStatus.setText("待命");
         if (hint != null) tvAnswer.setText(hint);
         dot.setAlpha(0.45f);
+    }
+
+    /** 把输入框里的文字交给 DeepSeek */
+    private void send() {
+        if (etInput == null) return;
+        String t = etInput.getText().toString().trim();
+        if (t.isEmpty()) {
+            idle("输入框是空的：按「🎤 语音输入」说话，或直接打字");
+            return;
+        }
+        etInput.setText("");
+        tvUser.setText("「" + t + "」");
+        tvStatus.setText("想想…");
+        ask(t);
     }
 
     // ---------------- 听 ----------------
@@ -126,9 +155,11 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             return;
         }
         final String clean = text.trim();
+        if (etInput != null) etInput.setText(clean);
         tvUser.setText("「" + clean + "」");
         tvStatus.setText("想想…");
-        ask(clean);
+        tvStatus.setText("已转成文字");
+        etInput.postDelayed(() -> send(), 300);
     }
 
     private void startListening() {
@@ -288,8 +319,14 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
             case KeyEvent.KEYCODE_SPACE:
-                if (state == IDLE) startSpeech();
+                if (etInput != null && etInput.getText().toString().trim().length() > 0) send();
+                else if (state == IDLE) startSpeech();
                 else if (state == LISTENING) stopListening();
+                return true;
+            case KeyEvent.KEYCODE_VOICE_ASSIST:
+            case KeyEvent.KEYCODE_ASSIST:
+            case KeyEvent.KEYCODE_SEARCH:
+                startSpeech();
                 return true;
             case KeyEvent.KEYCODE_MENU:
             case KeyEvent.KEYCODE_SETTINGS:
