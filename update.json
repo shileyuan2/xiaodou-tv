@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4",
-  "apk": "https://aka.doubaocdn.com/s/LBp5jbjMID",
-  "changelog": "v1.4\n· 语音识别、对话、语音播报全部换成 DeepSeek\n· 一把 Key 通吃，不用再单独注册语音服务\n· 修复「检查更新」闪退"
+  "versionCode": 7,
+  "versionName": "1.6",
+  "apk": "release/xiaodou-v1.6.apk",
+  "changelog": "v1.6\n· 语音识别 / 对话 / 语音播报 全链路 DeepSeek\n· 修复「检查更新」跨线程闪退\n· 更新源改为 GitHub 仓库，国内多镜像自动切换"
 }

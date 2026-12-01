@@ -61,7 +61,7 @@ public class Updater {
     }
 
     /** 默认更新源：一条可直连的清单地址（GitHub 打通后换成 your/your-repo 这种仓库名即可） */
-    public static final String DEFAULT_SOURCE = "https://aka.doubaocdn.com/s/UqTB9l9CZd";
+    public static final String DEFAULT_SOURCE = "shileyuan2/xiaodou-tv";
 
     public static String repo(Context c) {
         return Config.get(c, "update_repo", DEFAULT_SOURCE);
