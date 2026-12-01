@@ -27,7 +27,7 @@ public class SettingsActivity extends Activity {
         etLlmKey.setText(Config.get(this, Config.K_LLM_KEY, ""));
         etLlmModel.setText(Config.get(this, Config.K_LLM_MODEL, Config.DEFAULT_LLM_MODEL));
         etWake.setText(Config.get(this, Config.K_WAKE_WORDS, Config.DEFAULT_WAKE));
-        etRepo.setText(Config.get(this, "update_repo", "silence/xiaodou-tv"));
+        etRepo.setText(Config.get(this, "update_repo", Updater.DEFAULT_SOURCE));
 
         findViewById(R.id.btnSave).setOnClickListener(v -> {
             Config.set(this, Config.K_ASR_BASE, etAsrBase.getText().toString());

@@ -22,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="两个都填 OpenAI 兼容接口即可。识别服务负责听，大模型负责想和调工具。"
+            android:text="全部填 DeepSeek：Base URL 都是 https://api.deepseek.com，大模型填 deepseek-flash，语音识别模型留空即可，Key 填同一个。"
             android:textColor="#7A8896"
             android:textSize="18sp" />
 

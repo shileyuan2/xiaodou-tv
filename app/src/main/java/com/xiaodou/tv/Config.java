@@ -54,8 +54,7 @@ public class Config {
         sp(c).edit().putInt(k, v).apply();
     }
 
-    public static String asrKey(Context c) {
-        String k = get(c, K_ASR_KEY, "");
+    public static String asrKey(Context c) {        String k = get(c, K_ASR_KEY, "");
         if (k.length() > 8) return k;
         // 走 DeepSeek 时，语音识别和对话共用同一把 Key，填一次就行
         if (get(c, K_ASR_BASE, DEFAULT_ASR_BASE).contains("deepseek.com")) {
@@ -72,8 +71,31 @@ public class Config {
         return get(c, K_LLM_KEY, "").length() > 8;
     }
 
-    public static String joinUrl(String base, String path) {
-        if (base == null) base = "";
+    /**
+     * 老版本把默认值也存进了 SharedPreferences，升级后新默认值就永远不生效。
+     * 这里只清理"能确认是旧默认值"的项，用户自己填过的地址不动。
+     */
+    public static void migrate(Context c) {
+        String asrBase = get(c, K_ASR_BASE, "");
+        if (asrBase.contains("siliconflow") || asrBase.contains("volces") || asrBase.contains("ark.cn")) {
+            set(c, K_ASR_BASE, DEFAULT_ASR_BASE);
+        }
+        String asrModel = get(c, K_ASR_MODEL, "");
+        if (asrModel.contains("SenseVoice") || asrModel.contains("TeleSpeech")
+                || asrModel.equals("whisper-1")) {
+            set(c, K_ASR_MODEL, DEFAULT_ASR_MODEL);
+        }
+        String llmBase = get(c, K_LLM_BASE, "");
+        if (llmBase.contains("volces") || llmBase.contains("ark.cn")) {
+            set(c, K_LLM_BASE, DEFAULT_LLM_BASE);
+        }
+        String repo = get(c, "update_repo", "");
+        if (repo.isEmpty() || repo.equals("silence/xiaodou-tv") || repo.contains("aka.doubaocdn.com")) {
+            set(c, "update_repo", Updater.DEFAULT_SOURCE);
+        }
+    }
+
+    public static String joinUrl(String base, String path) {        if (base == null) base = "";
         base = base.trim();
         if (base.endsWith("/")) base = base.substring(0, base.length() - 1);
         if (base.endsWith(path)) return base;
