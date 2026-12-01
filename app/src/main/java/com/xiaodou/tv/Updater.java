@@ -2,6 +2,7 @@ package com.xiaodou.tv;
 
 import android.app.Activity;
 import android.content.Context;
+import android.widget.Toast;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -85,10 +86,10 @@ public class Updater {
             return l;
         }
         String raw = "https://raw.githubusercontent.com/" + repo + "/main/" + path;
-        l.add("https://ghproxy.net/" + raw);
         l.add("https://gh-proxy.com/" + raw);
         l.add("https://cdn.jsdelivr.net/gh/" + repo + "@main/" + path);
         l.add(raw);
+        l.add("https://ghproxy.net/" + raw);
         return l;
     }
 
@@ -198,8 +199,19 @@ public class Updater {
                             }
                             fos.flush();
                         }
+                        if (total > 0 && out.length() != total) {
+                            lastErr = "包传断了（" + out.length() + "/" + total + " 字节）";
+                            App.log(ctx, "下载不完整：" + url + " " + lastErr);
+                            continue;
+                        }
                         if (out.length() < 200 * 1024) {
-                            lastErr = "下到的包不完整";
+                            lastErr = "下到的包太小";
+                            continue;
+                        }
+                        // 真开一次 Zip，确认是个完整 APK，避免装到半截包
+                        if (!isValidApk(out)) {
+                            lastErr = "包损坏，装不了（" + out.length() + " 字节）";
+                            App.log(ctx, "校验失败：" + url + " " + lastErr);
                             continue;
                         }
                         ui(() -> cb.onProgress(100));
@@ -214,6 +226,20 @@ public class Updater {
             final String fe = lastErr;
             ui(() -> cb.onFail(fe));
         }, "update-dl").start();
+    }
+
+    /** 能不能当 APK 装：必须是完整 zip 且含 AndroidManifest.xml */
+    private static boolean isValidApk(File f) {
+        java.util.zip.ZipFile z = null;
+        try {
+            z = new java.util.zip.ZipFile(f);
+            return z.getEntry("AndroidManifest.xml") != null
+                    && z.getEntry("classes.dex") != null;
+        } catch (Throwable e) {
+            return false;
+        } finally {
+            if (z != null) try { z.close(); } catch (Exception ignore) {}
+        }
     }
 
     public static boolean canInstall(Context ctx) {
@@ -239,6 +265,12 @@ public class Updater {
         Intent i = new Intent(Intent.ACTION_VIEW);
         i.setDataAndType(uri, "application/vnd.android.package-archive");
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-        ctx.startActivity(i);
+        try {
+            ctx.startActivity(i);
+        } catch (Exception e) {
+            App.log(ctx, "拉起安装失败: " + e);
+            Toast.makeText(ctx, "这台电视没有安装器可以拉起，试着用 U 盘或手机推送安装",
+                    Toast.LENGTH_LONG).show();
+        }
     }
 }

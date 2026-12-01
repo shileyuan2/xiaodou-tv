@@ -1,6 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "4.3",
-  "apk": "release/xiaodou-v4.3.apk",
-  "changelog": "v4.3\n· 打开 App 只进语音页，设置页不再自己弹出来\n· 设置与更新只有按菜单键才出现，且退出即销毁\n· 设置页不进最近任务，避免被电视当成首页"
+  "versionCode": 26,
+  "versionName": "4.4",
+  "apk": "release/xiaodou-v4.4.apk",
+  "changelog": "v4.4\n· 修复更新失败：半截安装包不再被当成成功，自动换下一条线路\n· 下载后校验是否真是完整 APK\n· 线路顺序调整，把最稳的放前面\n· 安装拉不起来时给出提示，不再没反应",
+  "size": 958610
 }
