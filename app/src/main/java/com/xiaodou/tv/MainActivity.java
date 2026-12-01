@@ -29,6 +29,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle b) {
+        // 只有从菜单键进来才允许显示，防止开机或误触把它当首页弹出来
+        if (!getIntent().getBooleanExtra("from_menu", false)) {
+            finish();
+            return;
+        }
         super.onCreate(b);
         setContentView(R.layout.activity_main);
 

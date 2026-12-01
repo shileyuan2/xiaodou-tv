@@ -42,6 +42,8 @@
             android:name=".MainActivity"
             android:exported="false"
             android:theme="@style/TvDialog"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 

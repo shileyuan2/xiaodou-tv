@@ -385,7 +385,9 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
                 return true;
             case KeyEvent.KEYCODE_MENU:
             case KeyEvent.KEYCODE_SETTINGS:
-                startActivity(new Intent(this, MainActivity.class));
+                Intent mi = new Intent(this, MainActivity.class);
+                mi.putExtra("from_menu", true);
+                startActivity(mi);
                 return true;
             case KeyEvent.KEYCODE_BACK:
             case KeyEvent.KEYCODE_ESCAPE:

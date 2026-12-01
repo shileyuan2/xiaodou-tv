@@ -1,6 +1,6 @@
 {
-  "versionCode": 24,
-  "versionName": "4.2",
-  "apk": "release/xiaodou-v4.2.apk",
-  "changelog": "v4.2\n· 按确认键后屏幕会提示\"直接说话，不用再按语音键\"\n· 识别界面已弹出时，语音键不再重复触发，避免被小爱抢走\n· 没接到文字时直接告诉你正确操作顺序"
+  "versionCode": 25,
+  "versionName": "4.3",
+  "apk": "release/xiaodou-v4.3.apk",
+  "changelog": "v4.3\n· 打开 App 只进语音页，设置页不再自己弹出来\n· 设置与更新只有按菜单键才出现，且退出即销毁\n· 设置页不进最近任务，避免被电视当成首页"
 }
