@@ -3,6 +3,9 @@ package com.xiaodou.tv;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -37,6 +40,8 @@ public class MainActivity extends Activity {
 
         findViewById(R.id.btnUpdate).setOnClickListener(v -> checkUpdate());
 
+        findViewById(R.id.btnMic).setOnClickListener(v -> runMicProbe());
+
         findViewById(R.id.btnLog).setOnClickListener(v -> {
             String log = App.read(this);
             if (log == null || log.trim().isEmpty()) {
@@ -55,6 +60,51 @@ public class MainActivity extends Activity {
         });
 
         tvHint.setText("提示：在语音界面按「菜单键」可以回到这里。");
+
+        TvUi.bindFocus(getWindow().getDecorView());
+    }
+
+    /** 量一下这台电视到底能不能录到声音，别再猜了 */
+    private void runMicProbe() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            tvHint.setText("还没有录音权限，正在申请…");
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 31);
+            return;
+        }
+        final AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle("麦克风自检")
+                .setMessage("正在逐个音源采样，对着电视说几句话…")
+                .setCancelable(false)
+                .create();
+        dlg.show();
+        new Thread(() -> {
+            String rep = MicProbe.report(MicProbe.run());
+            runOnUiThread(() -> {
+                dlg.dismiss();
+                new AlertDialog.Builder(this)
+                        .setTitle("麦克风自检结果")
+                        .setMessage(rep)
+                        .setPositiveButton("知道了", null)
+                        .setNegativeButton("复制结果", (d, w) -> {
+                            android.content.ClipboardManager cm =
+                                    (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                            if (cm != null) cm.setPrimaryClip(
+                                    android.content.ClipData.newPlainText("mic", rep));
+                            tvHint.setText("已复制，可以发给我。");
+                        })
+                        .show();
+            });
+        }, "mic-probe").start();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        super.onRequestPermissionsResult(code, p, r);
+        if (code == 31) {
+            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) runMicProbe();
+            else tvHint.setText("录音权限被拒绝，自检没法做。");
+        }
     }
 
     @Override

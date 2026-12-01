@@ -24,48 +24,68 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:lineSpacingExtra="8dp"
-            android:textColor="#C8D2DC"
+            android:textColor="@color/tv_btn_text"
             android:textSize="20sp" />
 
         <Button
+            android:focusable="true"
+            android:focusableInTouchMode="false"
             android:id="@+id/btnSettings"
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginTop="28dp"
             android:text="接口设置（Key / 模型）"
-            android:textColor="#0B0F14"
+            android:textColor="@color/tv_btn_text"
             android:textSize="20sp"
-            android:background="#4ADE80" />
+            android:background="@drawable/tv_btn_bg" />
 
         <Button
+            android:focusable="true"
+            android:focusableInTouchMode="false"
             android:id="@+id/btnUpdate"
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginTop="16dp"
             android:text="检查更新"
-            android:textColor="#0B0F14"
+            android:textColor="@color/tv_btn_text"
             android:textSize="20sp"
-            android:background="#4ADE80" />
+            android:background="@drawable/tv_btn_bg" />
 
         <Button
+            android:focusable="true"
+            android:focusableInTouchMode="false"
             android:id="@+id/btnTest"
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginTop="16dp"
             android:text="返回语音助手"
-            android:textColor="#C8D2DC"
+            android:textColor="@color/tv_btn_text"
             android:textSize="20sp"
-            android:background="#141A21" />
+            android:background="@drawable/tv_btn_bg" />
 
         <Button
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:id="@+id/btnMic"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="16dp"
+            android:text="麦克风自检（测电视能不能录音）"
+            android:textColor="#FBBF24"
+            android:textSize="20sp"
+            android:background="@drawable/tv_btn_bg" />
+
+        <Button
+            android:focusable="true"
+            android:focusableInTouchMode="false"
             android:id="@+id/btnLog"
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginTop="16dp"
             android:text="查看错误日志"
-            android:textColor="#C8D2DC"
+            android:textColor="@color/tv_btn_text"
             android:textSize="20sp"
-            android:background="#141A21" />
+            android:background="@drawable/tv_btn_bg" />
 
         <TextView
             android:id="@+id/tvHint"

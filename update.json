@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "3.0",
-  "apk": "release/xiaodou-v3.0.apk",
-  "changelog": "v3.0 改版为纯语音助手\n· 打开即用，按遥控器确认键说话\n· 去掉语音键接管、无障碍、后台常驻、开机自启\n· 只说这几秒的音频，其余时间不碰麦克风\n· 语音识别、对话、播报全走 DeepSeek"
+  "versionCode": 14,
+  "versionName": "3.2",
+  "apk": "release/xiaodou-v3.2.apk",
+  "changelog": "v3.2\n· 遥控器焦点可见：选中按钮会亮起并有提示音\n· 修复设置页按钮几乎看不见的问题\n· 新增麦克风自检，用来判断电视能否录音"
 }

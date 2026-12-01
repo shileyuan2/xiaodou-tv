@@ -11,6 +11,8 @@ public class SettingsActivity extends Activity {
         super.onCreate(b);
         setContentView(R.layout.activity_settings);
 
+        TvUi.bindFocus(getWindow().getDecorView());
+
         EditText etAsrBase = findViewById(R.id.etAsrBase);
         EditText etAsrKey = findViewById(R.id.etAsrKey);
         EditText etAsrModel = findViewById(R.id.etAsrModel);
