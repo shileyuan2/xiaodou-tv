@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B0F14"
+    android:padding="56dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="接口配置"
+            android:textColor="#4ADE80"
+            android:textSize="36sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="两个都填 OpenAI 兼容接口即可。识别服务负责听，大模型负责想和调工具。"
+            android:textColor="#7A8896"
+            android:textSize="18sp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp" android:text="语音识别 · Base URL"
+            android:textColor="#C8D2DC" android:textSize="20sp" />
+        <EditText
+            android:id="@+id/etAsrBase"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:hint="https://api.siliconflow.cn/v1"
+            android:inputType="textUri"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#3A4552"
+            android:textSize="19sp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="语音识别 · API Key"
+            android:textColor="#C8D2DC" android:textSize="20sp" />
+        <EditText
+            android:id="@+id/etAsrKey"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:hint="sk-..."
+            android:inputType="textPassword"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#3A4552"
+            android:textSize="19sp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="语音识别 · 模型名"
+            android:textColor="#C8D2DC" android:textSize="20sp" />
+        <EditText
+            android:id="@+id/etAsrModel"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:hint="FunAudioLLM/SenseVoiceSmall"
+            android:inputType="text"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#3A4552"
+            android:textSize="19sp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp" android:text="大模型 · Base URL"
+            android:textColor="#C8D2DC" android:textSize="20sp" />
+        <EditText
+            android:id="@+id/etLlmBase"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:hint="https://api.deepseek.com"
+            android:inputType="textUri"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#3A4552"
+            android:textSize="19sp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="大模型 · API Key"
+            android:textColor="#C8D2DC" android:textSize="20sp" />
+        <EditText
+            android:id="@+id/etLlmKey"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:hint="sk-..."
+            android:inputType="textPassword"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#3A4552"
+            android:textSize="19sp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="大模型 · 模型名"
+            android:textColor="#C8D2DC" android:textSize="20sp" />
+        <EditText
+            android:id="@+id/etLlmModel"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:hint="deepseek-flash"
+            android:inputType="text"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#3A4552"
+            android:textSize="19sp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="唤醒词（逗号分隔）"
+            android:textColor="#C8D2DC" android:textSize="20sp" />
+        <EditText
+            android:id="@+id/etWake"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:hint="小豆同学,小豆小豆"
+            android:inputType="text"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#3A4552"
+            android:textSize="19sp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="更新仓库（GitHub 用户名/仓库名）"
+            android:textColor="#C8D2DC" android:textSize="20sp" />
+        <EditText
+            android:id="@+id/etRepo"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:hint="yourname/xiaodou-tv"
+            android:inputType="text"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#3A4552"
+            android:textSize="19sp" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:layout_marginTop="32dp"
+            android:focusable="true"
+            android:text="保存并重启待命"
+            android:textSize="22sp" />
+    </LinearLayout>
+</ScrollView>
