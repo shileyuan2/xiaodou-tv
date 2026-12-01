@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "1.9",
-  "apk": "release/xiaodou-v1.9.apk",
-  "changelog": "v1.9\n· 「接管语音键」重做：电视没有系统无障碍页面也不会再没反应\n· 打开后直接显示开启状态、可行路径和一键复制的 ADB 命令"
+  "versionCode": 12,
+  "versionName": "3.0",
+  "apk": "release/xiaodou-v3.0.apk",
+  "changelog": "v3.0 改版为纯语音助手\n· 打开即用，按遥控器确认键说话\n· 去掉语音键接管、无障碍、后台常驻、开机自启\n· 只说这几秒的音频，其余时间不碰麦克风\n· 语音识别、对话、播报全走 DeepSeek"
 }

@@ -39,8 +39,6 @@ public class SettingsActivity extends Activity {
             Config.set(this, Config.K_WAKE_WORDS, etWake.getText().toString());
             Config.set(this, "update_repo", etRepo.getText().toString());
 
-            WakeService.stop(this);
-            WakeService.start(this);
             finish();
         });
     }

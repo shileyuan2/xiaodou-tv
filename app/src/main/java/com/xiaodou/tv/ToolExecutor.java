@@ -66,7 +66,7 @@ public class ToolExecutor {
                             enumProp("method", "请求方法", new String[]{"GET", "POST", "PUT", "DELETE"}),
                             prop("body", "请求体，JSON 或表单，可选"),
                             prop("headers_json", "额外请求头，JSON 对象字符串，可选"))));
-            arr.put(tool("input_text", "把文字输入到当前界面的输入框里（需要无障碍权限）",
+            arr.put(tool("input_text", "把一段文字告诉用户，让他自己输入（本版本不能直接写入别的应用）",
                     prop("text", "要输入的文字")));
             arr.put(tool("show_card", "在电视屏幕上显示一张信息卡片，用于展示结果",
                     merge(prop("title", "标题"), prop("content", "正文内容"))));
@@ -250,22 +250,22 @@ public class ToolExecutor {
                 am.dispatchMediaKeyEvent(new KeyEvent(t, t + 1, KeyEvent.ACTION_UP, code, 0));
                 return "已发送媒体键";
             }
-            case "home":
-                return VoiceKeyService.globalAction(
-                        android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME)
-                        ? "已回主页" : "需要无障碍服务";
+            case "home": {
+                Intent i = new Intent(Intent.ACTION_MAIN);
+                i.addCategory(Intent.CATEGORY_HOME);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                act.startActivity(i);
+                return "已回主页";
+            }
             case "back":
-                return VoiceKeyService.globalAction(
-                        android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
-                        ? "已返回" : "需要无障碍服务";
             case "enter":
-                return VoiceKeyService.clickFocused() ? "已确认" : "当前没有可点击的焦点";
-            case "down":
-            case "right":
-                return VoiceKeyService.scroll(true) ? "已向下滚动" : "当前界面不支持滚动";
             case "up":
+            case "down":
             case "left":
-                return VoiceKeyService.scroll(false) ? "已向上滚动" : "当前界面不支持滚动";
+            case "right":
+                // 这一版去掉了无障碍服务，普通应用没法往别的应用里注入按键
+                return "这一版做不到：'返回/确认/方向键'只有在无障碍接管时才按得动，已经去掉了。"
+                        + "可以让用户直接用遥控器按。";
             default:
                 return "不认识的按键";
         }
@@ -288,8 +288,8 @@ public class ToolExecutor {
     }
 
     private static String inputText(Activity act, String text) {
-        boolean ok = VoiceKeyService.inputToFocus(text);
-        return ok ? "已输入" : "输入失败：请确认无障碍服务已开启，且当前有输入框获得焦点";
+        // 没有无障碍服务就不能往别人的输入框里打字，这里只把文字记进对话，让用户自己照打
+        return "这一版不能直接替你往别的应用里打字，文字是：" + text;
     }
 
     private static String webRequest(String url, String method, String body, String headersJson) {

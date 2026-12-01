@@ -1,23 +1,20 @@
 package com.xiaodou.tv;
 
-import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
-import android.widget.Button;
+import android.view.KeyEvent;
 import android.widget.TextView;
 
 import org.json.JSONObject;
 
 import java.io.File;
 
-/** 首页：自检 + 一键盘点，给家人用也不至于迷路。 */
+/**
+ * 设置与更新。只做四件事：看配置状态、进接口设置、检查更新、翻看错误日志。
+ */
 public class MainActivity extends Activity {
 
     private TextView tvState, tvHint;
@@ -30,81 +27,59 @@ public class MainActivity extends Activity {
         tvState = findViewById(R.id.tvState);
         tvHint = findViewById(R.id.tvHint);
 
-        findViewById(R.id.btnStart).setOnClickListener(v -> {
-            if (!hasMic()) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 21);
-                }
-                return;
-            }
-            WakeService.start(this);
-            tvHint.setText("已开始待命。说\"小豆同学\"试试。");
-            refresh();
-        });
-
-        findViewById(R.id.btnAcc).setOnClickListener(v ->
-                startActivity(new Intent(this, EnableAccessibilityActivity.class)));
-
-        findViewById(R.id.btnOverlay).setOnClickListener(v -> {
-            if (!Launch.openOverlaySetting(this)) {
-                tvHint.setText("没找到悬浮窗设置页。手动路径：\n"
-                        + "设置 → 应用 → 小豆助手 → 权限 → 显示悬浮窗");
-            }
-        });
-
         findViewById(R.id.btnSettings).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
 
-        findViewById(R.id.btnTest).setOnClickListener(v ->
-                startActivity(new Intent(this, VoiceActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+        findViewById(R.id.btnTest).setOnClickListener(v -> {
+            startActivity(new Intent(this, VoiceActivity.class));
+            finish();
+        });
 
         findViewById(R.id.btnUpdate).setOnClickListener(v -> checkUpdate());
 
-        findViewById(R.id.btnBlock).setOnClickListener(v ->
-                startActivity(new Intent(this, DisableXiaoaiActivity.class)));
+        findViewById(R.id.btnLog).setOnClickListener(v -> {
+            String log = App.read(this);
+            if (log == null || log.trim().isEmpty()) {
+                tvHint.setText("没有错误日志。");
+                return;
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle("错误日志")
+                    .setMessage(log)
+                    .setPositiveButton("清除", (d, w) -> {
+                        App.clear(this);
+                        tvHint.setText("日志已清除。");
+                    })
+                    .setNegativeButton("关闭", null)
+                    .show();
+        });
 
-        tvHint.setText("第一次用：先填 API Key → 开启无障碍 → 允许悬浮窗 → 点开始待命。"
-                + "之后电视开机它自己就会起来。");
-
-        // 上次崩过就把日志亮出来，别再让人猜
-        String crash = App.read(this);
-        if (!crash.isEmpty()) {
-            tvHint.setText("上次有过一次崩溃。▲ 长按这行文字查看原因（点一下可清除）");
-            tvHint.setOnLongClickListener(v -> {
-                new AlertDialog.Builder(this)
-                        .setTitle("崩溃日志")
-                        .setMessage(crash)
-                        .setPositiveButton("知道了", null)
-                        .show();
-                return true;
-            });
-            tvHint.setOnClickListener(v -> {
-                App.clear(this);
-                tvHint.setText("日志已清除");
-                tvHint.setOnClickListener(null);
-                tvHint.setOnLongClickListener(null);
-            });
-        }
+        tvHint.setText("提示：在语音界面按「菜单键」可以回到这里。");
     }
 
-    /** 系统页面不一定存在，找不到就退回上一个，都找不到就告诉用户手动怎么点 */
-    private void openSystemPage(String[] actions, String manualHint) {
-        for (String a : actions) {
-            try {
-                Intent i = new Intent(a);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(i);
-                return;
-            } catch (Exception ignored) {
-            }
-        }
-        tvHint.setText(manualHint);
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(mark(Config.asrReady(this), "语音识别 Key")).append("\n");
+        sb.append(mark(Config.llmReady(this), "大模型 Key")).append("\n");
+        sb.append(mark(true, "识别接口：" + Config.get(this, Config.K_ASR_BASE, Config.DEFAULT_ASR_BASE))).append("\n");
+        sb.append(mark(true, "大模型：" + Config.get(this, Config.K_LLM_MODEL, Config.DEFAULT_LLM_MODEL))).append("\n");
+        sb.append("版本：v").append(BuildConfig.VERSION_NAME);
+        tvState.setText(sb.toString());
+    }
+
+    private String mark(boolean ok, String label) {
+        return (ok ? "✓ " : "○ ") + label;
     }
 
     // ---------------- 更新 ----------------
     private void checkUpdate() {
-        tvHint.setText("正在检查更新…（会在几个镜像之间自动切换）");
+        tvHint.setText("正在检查更新…");
         Updater.check(this, new Updater.CheckCb() {
             @Override
             public void onResult(JSONObject info, String from) {
@@ -126,8 +101,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onFail(String err) {
-                tvHint.setText("检查更新失败：" + err
-                        + "\n检查一下网络，或者过会儿再试（会自动轮换镜像）。");
+                tvHint.setText("检查更新失败：" + err + "\n检查一下网络，或者过会儿再试。");
             }
         });
     }
@@ -136,7 +110,7 @@ public class MainActivity extends Activity {
         if (!Updater.canInstall(this)) {
             new AlertDialog.Builder(this)
                     .setTitle("需要安装权限")
-                    .setMessage("请允许小豆助手安装应用，回来后再点一次检查更新。")
+                    .setMessage("请允许小豆语音助手安装应用，回来后再点一次检查更新。")
                     .setPositiveButton("去开启", (d, w) -> Updater.openInstallPermission(this))
                     .setNegativeButton("取消", null)
                     .show();
@@ -165,50 +139,18 @@ public class MainActivity extends Activity {
             @Override
             public void onFail(String err) {
                 pd.dismiss();
-                tvHint.setText("下载失败：" + err + "\n所有镜像都试过了，可能是网络问题。");
+                tvHint.setText("下载失败：" + err + "\n所有线路都试过了，可能是网络问题。");
             }
         });
     }
 
-    private boolean hasMic() {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.M
-                || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private boolean accEnabled() {
-        try {
-            String s = Settings.Secure.getString(getContentResolver(),
-                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-            return s != null && s.contains(getPackageName());
-        } catch (Exception e) {
-            return false;
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE) {
+            startActivity(new Intent(this, VoiceActivity.class));
+            finish();
+            return true;
         }
-    }
-
-    private void refresh() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(mark(hasMic(), "麦克风权限")).append("\n");
-        sb.append(mark(accEnabled(), "无障碍服务（接管语音键）")).append("\n");
-        sb.append(mark(Launch.canDrawOverlay(this), "悬浮窗权限（后台也能唤醒）")).append("\n");
-        sb.append(mark(WakeService.RUNNING, "常驻待命")).append("\n");
-        sb.append(mark(Config.asrReady(this), "语音识别 Key")).append("\n");
-        sb.append(mark(Config.llmReady(this), "大模型 Key"));
-        tvState.setText(sb.toString());
-    }
-
-    private String mark(boolean ok, String name) {
-        return (ok ? "✔  " : "✘  ") + name;
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        refresh();
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int code, String[] p, int[] r) {
-        super.onRequestPermissionsResult(code, p, r);
-        refresh();
+        return super.onKeyDown(keyCode, event);
     }
 }
