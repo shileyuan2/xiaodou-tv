@@ -42,10 +42,8 @@ public class MainActivity extends Activity {
             refresh();
         });
 
-        findViewById(R.id.btnAcc).setOnClickListener(v -> openSystemPage(
-                new String[]{Settings.ACTION_ACCESSIBILITY_SETTINGS, Settings.ACTION_SETTINGS},
-                "这台电视没有标准的无障碍入口。手动路径：\n"
-                        + "设置 → 更多设置 → 无障碍 → 已下载的服务 → 小豆助手 → 打开"));
+        findViewById(R.id.btnAcc).setOnClickListener(v ->
+                startActivity(new Intent(this, EnableAccessibilityActivity.class)));
 
         findViewById(R.id.btnOverlay).setOnClickListener(v -> {
             if (!Launch.openOverlaySetting(this)) {

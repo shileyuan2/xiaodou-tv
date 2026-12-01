@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "1.8",
-  "apk": "release/xiaodou-v1.8.apk",
-  "changelog": "v1.8\n· 修复升级后设置里仍显示旧接口（硅基流动 / SenseVoice）的问题\n· 语音识别、对话、播报默认全部 DeepSeek\n· 检查更新改为遍历全部线路取最大版本号，不再被 CDN 缓存误判"
+  "versionCode": 10,
+  "versionName": "1.9",
+  "apk": "release/xiaodou-v1.9.apk",
+  "changelog": "v1.9\n· 「接管语音键」重做：电视没有系统无障碍页面也不会再没反应\n· 打开后直接显示开启状态、可行路径和一键复制的 ADB 命令"
 }
