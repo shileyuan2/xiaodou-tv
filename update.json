@@ -1,7 +1,7 @@
 {
-  "versionCode": 28,
-  "versionName": "4.6",
-  "apk": "release/xiaodou-v4.6.apk",
-  "changelog": "v4.6\n· 默认不出键盘，但语音键的文字仍能进框（输入类型改为不收键盘）\n· 设置里可选\"允许弹出键盘\"或\"彻底禁用输入法\"三档",
-  "size": 959305
+  "versionCode": 29,
+  "versionName": "4.7",
+  "apk": "release/xiaodou-v4.7.apk",
+  "changelog": "v4.7\n· 界面撑满整屏，回答区占满下半屏，长回复不再放不下\n· 输入框压成固定高度，只占两行\n· 回答变长时自动滚到底，能看到最后一句",
+  "size": 959462
 }

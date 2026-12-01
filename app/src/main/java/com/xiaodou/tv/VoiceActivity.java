@@ -36,6 +36,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
 
     private TextView tvStatus, tvUser, tvAnswer, tvLog;
     private EditText etInput;
+    private android.widget.ScrollView svAnswer;
     private final android.os.Handler autoSend = new android.os.Handler(android.os.Looper.getMainLooper());
     private Runnable autoSendTask;
     private boolean suppressAuto = false;
@@ -61,6 +62,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         tvUser = findViewById(R.id.tvUser);
         tvAnswer = findViewById(R.id.tvAnswer);
         tvLog = findViewById(R.id.tvLog);
+        svAnswer = (android.widget.ScrollView) findViewById(R.id.svAnswer);
         etInput = findViewById(R.id.etInput);
         findViewById(R.id.btnSend).setOnClickListener(v -> send());
         findViewById(R.id.btnVoice).setOnClickListener(v -> startSpeech());
@@ -381,6 +383,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         state = IDLE;
         tvStatus.setText("小豆");
         tvAnswer.setText(text);
+        if (svAnswer != null) svAnswer.post(() -> svAnswer.fullScroll(android.view.View.FOCUS_DOWN));
         dot.setAlpha(0.45f);
         if (Config.getBool(this, Config.K_TTS, true)) {
             TtsSpeaker.get(this).speak(text);
