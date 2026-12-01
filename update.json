@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
-  "apk": "xiaodou-v1.1.apk",
-  "changelog": "v1.1\n· 新增应用内检查更新，自动在多个镜像间切换\n· 支持 DeepSeek 作为大模型（自动关闭思考模式，响应更快）\n· 语音识别默认改为硅基流动 SenseVoice，中文更准\n· 修复静音误触发"
+  "versionCode": 4,
+  "versionName": "1.3",
+  "apk": "xiaodou-v1.3.apk",
+  "changelog": "v1.3\n· 修复点「接管语音键」闪退\n· 「关闭小爱同学」改成真正能用的方案：自动扫出语音包，一键复制 ADB 命令\n· 新增崩溃日志，首页长按提示可查看"
 }

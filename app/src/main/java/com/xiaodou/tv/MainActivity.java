@@ -42,10 +42,17 @@ public class MainActivity extends Activity {
             refresh();
         });
 
-        findViewById(R.id.btnAcc).setOnClickListener(v ->
-                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        findViewById(R.id.btnAcc).setOnClickListener(v -> openSystemPage(
+                new String[]{Settings.ACTION_ACCESSIBILITY_SETTINGS, Settings.ACTION_SETTINGS},
+                "这台电视没有标准的无障碍入口。手动路径：\n"
+                        + "设置 → 更多设置 → 无障碍 → 已下载的服务 → 小豆助手 → 打开"));
 
-        findViewById(R.id.btnOverlay).setOnClickListener(v -> Launch.openOverlaySetting(this));
+        findViewById(R.id.btnOverlay).setOnClickListener(v -> {
+            if (!Launch.openOverlaySetting(this)) {
+                tvHint.setText("没找到悬浮窗设置页。手动路径：\n"
+                        + "设置 → 应用 → 小豆助手 → 权限 → 显示悬浮窗");
+            }
+        });
 
         findViewById(R.id.btnSettings).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
@@ -54,20 +61,47 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, VoiceActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
 
-        findViewById(R.id.btnBlock).setOnClickListener(v -> {
-            try {
-                startActivity(new Intent(Settings.ACTION_APPLICATION_SETTINGS));
-                tvHint.setText("在应用列表里找到\"小爱同学\"或\"语音助手\"，点进去选择\"停用\"。"
-                        + "停用后它就彻底不响应了，我们的无障碍服务能稳定接管语音键。");
-            } catch (Exception e) {
-                tvHint.setText("打开设置失败，请手动进 设置 → 应用 里停用小爱同学。");
-            }
-        });
-
         findViewById(R.id.btnUpdate).setOnClickListener(v -> checkUpdate());
+
+        findViewById(R.id.btnBlock).setOnClickListener(v ->
+                startActivity(new Intent(this, DisableXiaoaiActivity.class)));
 
         tvHint.setText("第一次用：先填 API Key → 开启无障碍 → 允许悬浮窗 → 点开始待命。"
                 + "之后电视开机它自己就会起来。");
+
+        // 上次崩过就把日志亮出来，别再让人猜
+        String crash = App.read(this);
+        if (!crash.isEmpty()) {
+            tvHint.setText("上次有过一次崩溃。▲ 长按这行文字查看原因（点一下可清除）");
+            tvHint.setOnLongClickListener(v -> {
+                new AlertDialog.Builder(this)
+                        .setTitle("崩溃日志")
+                        .setMessage(crash)
+                        .setPositiveButton("知道了", null)
+                        .show();
+                return true;
+            });
+            tvHint.setOnClickListener(v -> {
+                App.clear(this);
+                tvHint.setText("日志已清除");
+                tvHint.setOnClickListener(null);
+                tvHint.setOnLongClickListener(null);
+            });
+        }
+    }
+
+    /** 系统页面不一定存在，找不到就退回上一个，都找不到就告诉用户手动怎么点 */
+    private void openSystemPage(String[] actions, String manualHint) {
+        for (String a : actions) {
+            try {
+                Intent i = new Intent(a);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return;
+            } catch (Exception ignored) {
+            }
+        }
+        tvHint.setText(manualHint);
     }
 
     // ---------------- 更新 ----------------

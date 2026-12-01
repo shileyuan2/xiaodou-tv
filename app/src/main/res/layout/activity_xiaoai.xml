@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B0F14"
+    android:padding="56dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="关掉小爱同学"
+            android:textColor="#4ADE80"
+            android:textSize="38sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="安卓规定：普通应用不能停用别的应用。这不是 bug，是权限边界。所以要借一次 ADB。"
+            android:textColor="#7A8896"
+            android:textSize="19sp" />
+
+        <TextView
+            android:id="@+id/tvFound"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:lineSpacingExtra="8dp"
+            android:textColor="#C8D2DC"
+            android:textSize="21sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="要执行的命令"
+            android:textColor="#7A8896"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/tvCmd"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#141A21"
+            android:padding="20dp"
+            android:textColor="#4ADE80"
+            android:textSize="19sp" />
+
+        <Button
+            android:id="@+id/btnCopy"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="16dp"
+            android:focusable="true"
+            android:text="复制命令"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:lineSpacingExtra="8dp"
+            android:text="怎么执行：\n1. 手机装「甲壳虫ADB助手」，和电视连同一个 WiFi\n2. 电视开 ADB：设置 → 关于 → 连点产品型号 7 次 → 开发者选项 → 网络调试\n3. 手机连上电视，把上面的命令粘进命令行执行\n\n要恢复：把 disable-user 换成 enable"
+            android:textColor="#7A8896"
+            android:textSize="18sp" />
+    </LinearLayout>
+</ScrollView>

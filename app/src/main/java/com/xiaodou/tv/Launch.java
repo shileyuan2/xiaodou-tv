@@ -77,12 +77,19 @@ public class Launch {
         return true;
     }
 
-    public static void openOverlaySetting(Activity act) {
+    public static boolean openOverlaySetting(Activity act) {
         try {
             Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     android.net.Uri.parse("package:" + act.getPackageName()));
             act.startActivity(i);
+            return true;
         } catch (Exception ignored) {
         }
+        try {
+            act.startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));
+            return true;
+        } catch (Exception ignored) {
+        }
+        return false;
     }
 }
