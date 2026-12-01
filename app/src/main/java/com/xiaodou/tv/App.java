@@ -51,6 +51,16 @@ public class App extends Application {
         }
     }
 
+    public static void log(Context c, String msg) {
+        try {
+            java.io.FileWriter w = new java.io.FileWriter(file(c), true);
+            w.write(new java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.CHINA)
+                    .format(new java.util.Date()) + "  " + msg + "\n");
+            w.close();
+        } catch (Throwable ignore) {
+        }
+    }
+
     public static String read(Context c) {
         try {
             File f = file(c);

@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
         tvHint.setText("提示：在语音界面按「菜单键」可以回到这里。");
 
         TvUi.bindFocus(getWindow().getDecorView());
+        findViewById(R.id.btnUpdate).post(() -> findViewById(R.id.btnUpdate).requestFocus());
     }
 
     /** 量一下这台电视到底能不能录到声音，别再猜了 */
@@ -154,14 +155,29 @@ public class MainActivity extends Activity {
     // ---------------- 更新 ----------------
     private void checkUpdate() {
         tvHint.setText("正在检查更新…");
+        final AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle("检查更新")
+                .setMessage("正在检查更新…\n（4 条线路依次问，取最新版本）")
+                .setCancelable(false)
+                .setNegativeButton("关闭", null)
+                .create();
+        dlg.show();
+
         Updater.check(this, new Updater.CheckCb() {
             @Override
             public void onResult(JSONObject info, String from) {
                 int code = info.optInt("versionCode", 0);
                 String name = info.optString("versionName", "");
                 String log = info.optString("changelog", "无更新说明");
+                if (dlg.isShowing()) dlg.dismiss();
+                App.log(MainActivity.this, "更新清单来自: " + from + " versionCode=" + code);
                 if (code <= BuildConfig.VERSION_CODE) {
                     tvHint.setText("已是最新版本 v" + BuildConfig.VERSION_NAME);
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("已是最新版本")
+                            .setMessage("当前 v" + BuildConfig.VERSION_NAME + "（" + BuildConfig.VERSION_CODE + "）\n线上 v" + name + "（" + code + "）\n清单来自：" + from)
+                            .setPositiveButton("知道了", null)
+                            .show();
                     return;
                 }
                 tvHint.setText("发现新版本 v" + name);
@@ -175,7 +191,15 @@ public class MainActivity extends Activity {
 
             @Override
             public void onFail(String err) {
-                tvHint.setText("检查更新失败：" + err + "\n检查一下网络，或者过会儿再试。");
+                if (dlg.isShowing()) dlg.dismiss();
+                App.log(MainActivity.this, "检查更新失败: " + err);
+                tvHint.setText("检查更新失败：" + err);
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("检查更新失败")
+                        .setMessage(err + "\n\n可能是电视没联网，或连不上 GitHub。\n点“看日志”能看到每条线路的具体错误。")
+                        .setPositiveButton("重试", (d, w) -> checkUpdate())
+                        .setNegativeButton("关闭", null)
+                        .show();
             }
         });
     }

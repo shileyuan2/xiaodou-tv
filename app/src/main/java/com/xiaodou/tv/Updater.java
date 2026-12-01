@@ -92,10 +92,32 @@ public class Updater {
         return l;
     }
 
+    private static boolean hasNetwork() {
+        String[] probes = {"https://connect.rom.miui.com/generate_204",
+                "https://www.baidu.com/favicon.ico"};
+        for (String u : probes) {
+            try {
+                Request req = new Request.Builder().url(u).build();
+                try (Response r = HTTP.newCall(req).execute()) {
+                    if (r.code() > 0) return true;
+                }
+            } catch (Exception ignore) {
+            }
+        }
+        return false;
+    }
+
     public static void check(Context ctx, CheckCb cb) {
         new Thread(() -> {
             String repo = repo(ctx);
             String lastErr = "没有可用的更新源";
+            // 先判断电视到底能不能上网，免得把"没网"报成"仓库有问题"
+            if (!hasNetwork()) {
+                App.log(ctx, "网络探测失败：电视连不上外网");
+                ui(() -> cb.onFail("电视连不上外网。请先确认电视能正常上网（打开任意应用看看），再重试。"));
+                return;
+            }
+            App.log(ctx, "网络正常，开始检查更新源");
             JSONObject best = null;
             String bestFrom = null;
             // 各镜像 CDN 缓存进度不一致：全部走一遍取最大版本号，避免把新版误判成"已是最新"
@@ -109,6 +131,7 @@ public class Updater {
                     try (Response r = HTTP.newCall(req).execute()) {
                         if (!r.isSuccessful() || r.body() == null) {
                             lastErr = url + " → HTTP " + r.code();
+                            App.log(ctx, "线路失败 " + lastErr);
                             continue;
                         }
                         JSONObject o = new JSONObject(r.body().string());

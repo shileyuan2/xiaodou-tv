@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "3.3",
-  "apk": "release/xiaodou-v3.3.apk",
-  "changelog": "v3.3\n· 改用系统语音识别：按确认键后用遥控器说话，识别完直接交给 DeepSeek\n· 不再依赖电视自带麦克风（本来就没有）\n· 设置里保留\"应用内录音\"备用开关"
+  "versionCode": 16,
+  "versionName": "3.4",
+  "apk": "release/xiaodou-v3.4.apk",
+  "changelog": "v3.4\n· 检查更新改为弹窗：正在查、查到了、查失败都看得见\n· 失败时明确区分「电视没联网」和「连不上 GitHub」，并列出每条线路的错误\n· 更新失败详情进错误日志，可一键查看\n· 进页面默认焦点停在「检查更新」"
 }
