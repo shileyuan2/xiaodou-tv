@@ -1,7 +1,7 @@
 {
-  "versionCode": 34,
-  "versionName": "5.2",
-  "apk": "release/xiaodou-v5.2.apk",
-  "changelog": "v5.2\n· 撤掉会互相打断的自动重挂，回到已验证可用的稳定状态\n· 输入法保持常驻，语音键随时归本应用\n· 键盘会留在屏幕上（先保功能，外观后面再磨）",
-  "size": 963251
+  "versionCode": 35,
+  "versionName": "6.0",
+  "apk": "release/xiaodou-v6.0.apk",
+  "size": 964602,
+  "changelog": "6.0 内置无键盘输入法：语音可用、屏幕不再被键盘挡住；设置页可一键切换默认输入法"
 }
