@@ -1,7 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "4.4",
-  "apk": "release/xiaodou-v4.4.apk",
-  "changelog": "v4.4\n· 修复更新失败：半截安装包不再被当成成功，自动换下一条线路\n· 下载后校验是否真是完整 APK\n· 线路顺序调整，把最稳的放前面\n· 安装拉不起来时给出提示，不再没反应",
-  "size": 958610
+  "versionCode": 27,
+  "versionName": "4.5",
+  "apk": "release/xiaodou-v4.5.apk",
+  "changelog": "v4.5\n· 恢复输入法通路：遥控器语音键说的话能重新进框，不再被小爱抢走\n· 键盘只在语音键真正需要时出现，收到文字后自动收起\n· 设置里保留\"禁止弹出键盘\"开关，默认关闭",
+  "size": 958993
 }

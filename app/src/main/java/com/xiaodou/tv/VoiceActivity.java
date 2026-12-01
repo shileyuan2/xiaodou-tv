@@ -64,8 +64,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         etInput = findViewById(R.id.etInput);
         findViewById(R.id.btnSend).setOnClickListener(v -> send());
         findViewById(R.id.btnVoice).setOnClickListener(v -> startSpeech());
-        if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(false);
-        // 长按确认键才调出键盘，其余任何时候都不许自己冒出来
+        applyImePolicy();
         etInput.setOnLongClickListener(v -> {
             etInput.setShowSoftInputOnFocus(true);
             android.view.inputmethod.InputMethodManager imm =
@@ -127,6 +126,13 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         tvStatus.setText("待命");
         if (hint != null) tvAnswer.setText(hint);
         dot.setAlpha(0.45f);
+    }
+
+    /** 输入法策略：默认放开（遥控器语音键靠它把字送进框），可在设置里禁掉 */
+    private void applyImePolicy() {
+        if (etInput == null || android.os.Build.VERSION.SDK_INT < 21) return;
+        boolean block = Config.getBool(this, Config.K_BLOCK_IME, false);
+        etInput.setShowSoftInputOnFocus(!block);
     }
 
     /** 把输入框里的文字交给 DeepSeek */
@@ -197,7 +203,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         }
         final String clean = text.trim();
         state = IDLE;
-        if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(false);
+        applyImePolicy();
         try {
             android.view.inputmethod.InputMethodManager imm2 =
                     (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);

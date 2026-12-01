@@ -30,6 +30,8 @@ public class SettingsActivity extends Activity {
         etLlmModel.setText(Config.get(this, Config.K_LLM_MODEL, Config.DEFAULT_LLM_MODEL));
         etWake.setText(Config.get(this, Config.K_WAKE_WORDS, Config.DEFAULT_WAKE));
         etRepo.setText(Config.get(this, "update_repo", Updater.DEFAULT_SOURCE));
+        android.widget.CheckBox cbBlockIme = findViewById(R.id.cbBlockIme);
+        cbBlockIme.setChecked(Config.getBool(this, Config.K_BLOCK_IME, false));
         android.widget.CheckBox cbRecord = findViewById(R.id.cbRecord);
         cbRecord.setChecked(Config.getBool(this, Config.K_FORCE_RECORD, false));
 
@@ -65,6 +67,7 @@ public class SettingsActivity extends Activity {
             Config.set(this, Config.K_LLM_MODEL, etLlmModel.getText().toString());
             Config.set(this, Config.K_WAKE_WORDS, etWake.getText().toString());
             Config.set(this, "update_repo", etRepo.getText().toString());
+            Config.setBool(this, Config.K_BLOCK_IME, cbBlockIme.isChecked());
             Config.setBool(this, Config.K_FORCE_RECORD, cbRecord.isChecked());
 
             finish();

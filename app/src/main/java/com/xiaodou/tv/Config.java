@@ -15,6 +15,7 @@ public class Config {
     public static final String K_WAKE_WORDS = "wake_words";
     public static final String K_TTS = "tts_on";
     public static final String K_FORCE_RECORD = "force_record";
+    public static final String K_BLOCK_IME = "block_ime";
     public static final String K_AUTO_BOOT = "auto_boot";
     public static final String K_MIC_GAIN = "mic_gain";
     public static final String K_KEYCODE = "voice_keycode";
