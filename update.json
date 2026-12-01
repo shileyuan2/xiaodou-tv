@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3",
-  "apk": "xiaodou-v1.3.apk",
-  "changelog": "v1.3\n· 修复点「接管语音键」闪退\n· 「关闭小爱同学」改成真正能用的方案：自动扫出语音包，一键复制 ADB 命令\n· 新增崩溃日志，首页长按提示可查看"
+  "versionCode": 5,
+  "versionName": "1.4",
+  "apk": "https://aka.doubaocdn.com/s/LBp5jbjMID",
+  "changelog": "v1.4\n· 语音识别、对话、语音播报全部换成 DeepSeek\n· 一把 Key 通吃，不用再单独注册语音服务\n· 修复「检查更新」闪退"
 }

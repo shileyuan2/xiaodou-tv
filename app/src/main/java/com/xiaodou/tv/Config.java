@@ -19,8 +19,8 @@ public class Config {
     public static final String K_KEYCODE = "voice_keycode";
     public static final String K_BLOCK_XIAOAI = "block_xiaoai";
 
-    public static final String DEFAULT_ASR_BASE = "https://api.siliconflow.cn/v1";
-    public static final String DEFAULT_ASR_MODEL = "FunAudioLLM/SenseVoiceSmall";
+    public static final String DEFAULT_ASR_BASE = "https://api.deepseek.com";
+    public static final String DEFAULT_ASR_MODEL = "deepseek-asr";
     public static final String DEFAULT_LLM_BASE = "https://api.deepseek.com";
     public static final String DEFAULT_LLM_MODEL = "deepseek-flash";
     public static final String DEFAULT_WAKE = "小豆同学,小豆小豆,豆豆同学,小豆";
@@ -54,8 +54,18 @@ public class Config {
         sp(c).edit().putInt(k, v).apply();
     }
 
+    public static String asrKey(Context c) {
+        String k = get(c, K_ASR_KEY, "");
+        if (k.length() > 8) return k;
+        // 走 DeepSeek 时，语音识别和对话共用同一把 Key，填一次就行
+        if (get(c, K_ASR_BASE, DEFAULT_ASR_BASE).contains("deepseek.com")) {
+            return get(c, K_LLM_KEY, "");
+        }
+        return k;
+    }
+
     public static boolean asrReady(Context c) {
-        return get(c, K_ASR_KEY, "").length() > 8;
+        return asrKey(c).length() > 8;
     }
 
     public static boolean llmReady(Context c) {

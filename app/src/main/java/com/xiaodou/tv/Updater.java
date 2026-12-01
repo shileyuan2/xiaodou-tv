@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 
 import org.json.JSONObject;
@@ -37,6 +39,13 @@ public class Updater {
             .followRedirects(true)
             .build();
 
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    /** 所有回调都必须回到主线程：调用方会直接改界面，后台线程碰 View 会闪退 */
+    private static void ui(Runnable r) {
+        MAIN.post(r);
+    }
+
     public interface CheckCb {
         void onResult(JSONObject info, String fromBase);
 
@@ -51,13 +60,30 @@ public class Updater {
         void onFail(String err);
     }
 
+    /** 默认更新源：一条可直连的清单地址（GitHub 打通后换成 your/your-repo 这种仓库名即可） */
+    public static final String DEFAULT_SOURCE = "https://aka.doubaocdn.com/s/UqTB9l9CZd";
+
     public static String repo(Context c) {
-        return Config.get(c, "update_repo", "silence/xiaodou-tv");
+        return Config.get(c, "update_repo", DEFAULT_SOURCE);
+    }
+
+    private static boolean isDirect(String s) {
+        return s != null && (s.startsWith("http://") || s.startsWith("https://"));
     }
 
     /** 同一条路径展开成多条可尝试的地址，按国内可用性排序 */
     private static List<String> mirrorUrls(String repo, String path) {
         List<String> l = new ArrayList<>();
+        // 清单里直接给绝对地址：不需要任何镜像，也不该再拼前缀
+        if (isDirect(path)) {
+            l.add(path);
+            return l;
+        }
+        // 更新源本身就是一条完整地址（临时直链模式）
+        if (isDirect(repo)) {
+            if (path.endsWith("update.json")) l.add(repo);
+            return l;
+        }
         String raw = "https://raw.githubusercontent.com/" + repo + "/main/" + path;
         l.add("https://ghproxy.net/" + raw);
         l.add("https://gh-proxy.com/" + raw);
@@ -82,7 +108,9 @@ public class Updater {
                         String s = r.body().string();
                         JSONObject o = new JSONObject(s);
                         if (o.has("versionCode")) {
-                            cb.onResult(o, url);
+                            final JSONObject fo = o;
+                            final String fu = url;
+                            ui(() -> cb.onResult(fo, fu));
                             return;
                         }
                         lastErr = "清单格式不对";
@@ -91,7 +119,8 @@ public class Updater {
                     lastErr = e.getClass().getSimpleName();
                 }
             }
-            cb.onFail(lastErr);
+            final String fe = lastErr;
+            ui(() -> cb.onFail(fe));
         }, "update-check").start();
     }
 
@@ -101,7 +130,7 @@ public class Updater {
             String lastErr = "所有镜像都下载失败";
             for (String url : mirrorUrls(repo, apkPath)) {
                 try {
-                    cb.onProgress(0);
+                    ui(() -> cb.onProgress(0));
                     Request req = new Request.Builder().url(url).build();
                     try (Response r = HTTP.newCall(req).execute()) {
                         if (!r.isSuccessful() || r.body() == null) {
@@ -119,10 +148,18 @@ public class Updater {
                             byte[] buf = new byte[8192];
                             long got = 0;
                             int n;
+                            int lastPct = -1;
                             while ((n = in.read(buf)) > 0) {
                                 fos.write(buf, 0, n);
                                 got += n;
-                                if (total > 0) cb.onProgress((int) (got * 100 / total));
+                                if (total > 0) {
+                                    int pct = (int) (got * 100 / total);
+                                    if (pct != lastPct) {
+                                        lastPct = pct;
+                                        final int fp = pct;
+                                        ui(() -> cb.onProgress(fp));
+                                    }
+                                }
                             }
                             fos.flush();
                         }
@@ -130,15 +167,17 @@ public class Updater {
                             lastErr = "下到的包不完整";
                             continue;
                         }
-                        cb.onProgress(100);
-                        cb.onDone(out);
+                        ui(() -> cb.onProgress(100));
+                        final File fo = out;
+                        ui(() -> cb.onDone(fo));
                         return;
                     }
                 } catch (Exception e) {
                     lastErr = e.getClass().getSimpleName();
                 }
             }
-            cb.onFail(lastErr);
+            final String fe = lastErr;
+            ui(() -> cb.onFail(fe));
         }, "update-dl").start();
     }
 

@@ -36,23 +36,34 @@ public class AsrClient {
 
     public static void recognize(Context ctx, byte[] pcm, Cb cb) {
         String base = Config.get(ctx, Config.K_ASR_BASE, Config.DEFAULT_ASR_BASE);
-        String key = Config.get(ctx, Config.K_ASR_KEY, "");
+        String key = Config.asrKey(ctx);
         String model = Config.get(ctx, Config.K_ASR_MODEL, Config.DEFAULT_ASR_MODEL);
 
         if (key.length() < 8) {
-            cb.onFail("还没填 ASR 的 API Key，去设置里填一下");
+            cb.onFail("还没填 API Key，去设置里填一下");
             return;
         }
 
         byte[] wav = WavUtil.wrapPcm16(pcm, AudioCapture.SAMPLE_RATE, 1);
-        String url = Config.joinUrl(base, "/audio/transcriptions");
+
+        // DeepSeek 用的是自己的语音接口，不是 OpenAI 那套：POST /v1/tools/asr，不带 model
+        boolean deepseek = base.contains("deepseek.com");
+        String url;
+        if (deepseek) {
+            String b = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+            url = b.endsWith("/v1") ? b + "/tools/asr" : b + "/v1/tools/asr";
+        } else {
+            url = Config.joinUrl(base, "/audio/transcriptions");
+        }
 
         RequestBody fileBody = RequestBody.create(wav, MediaType.parse("audio/wav"));
-        MultipartBody body = new MultipartBody.Builder()
+        MultipartBody.Builder mb = new MultipartBody.Builder()
                 .setType(MultipartBody.FORM)
-                .addFormDataPart("file", "speech.wav", fileBody)
-                .addFormDataPart("model", model)
-                .build();
+                .addFormDataPart("file", "speech.wav", fileBody);
+        if (!deepseek) {
+            mb.addFormDataPart("model", model);
+        }
+        MultipartBody body = mb.build();
 
         Request req = new Request.Builder()
                 .url(url)
