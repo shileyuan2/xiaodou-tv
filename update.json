@@ -1,6 +1,6 @@
 {
-  "versionCode": 22,
-  "versionName": "4.0",
-  "apk": "release/xiaodou-v4.0.apk",
-  "changelog": "v4.0\n· 键盘不再自动弹出（系统层面禁止输入框唤起软键盘）\n· 只有长按确认键才会调出键盘，松开即收起\n· 语音识别返回后强制收起键盘"
+  "versionCode": 23,
+  "versionName": "4.1",
+  "apk": "release/xiaodou-v4.1.apk",
+  "changelog": "v4.1\n· 修复\"大模型接口 400 工具调用断链\"：历史里缺回执的调用整段丢弃\n· 工具执行失败也必补回执，不再断链\n· 遇到这类 400 自动先去掉工具重试一次，保证先有回答"
 }

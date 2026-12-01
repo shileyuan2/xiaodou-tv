@@ -306,8 +306,15 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
                             } catch (Exception e) {
                                 args = new JSONObject();
                             }
-                            String result = ToolExecutor.execute(VoiceActivity.this, name, args,
-                                    VoiceActivity.this);
+                            String result;
+                            try {
+                                result = ToolExecutor.execute(VoiceActivity.this, name, args,
+                                        VoiceActivity.this);
+                            } catch (Throwable t) {
+                                result = "工具执行失败: " + t.getClass().getSimpleName();
+                            }
+                            if (result == null) result = "";
+                            if (id == null || id.isEmpty()) continue;
                             try {
                                 history.add(new JSONObject()
                                         .put("role", "tool")

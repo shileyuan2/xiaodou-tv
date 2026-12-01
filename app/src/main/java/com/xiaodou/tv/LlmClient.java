@@ -37,11 +37,14 @@ public class LlmClient {
     }
 
     public static void chat(Context ctx, JSONArray messages, JSONArray tools, Cb cb) {
-        chat(ctx, messages, tools, false, cb);
+        chat(ctx, messages, tools, 0, cb);
     }
 
     private static void chat(Context ctx, JSONArray messages, JSONArray tools,
-                             boolean noThinking, Cb cb) {
+                             int flags, Cb cb) {
+        boolean noThinking = (flags & 1) != 0;
+        boolean noTools = (flags & 2) != 0;
+        final JSONArray fMessages = sanitize(messages);
         String base = Config.get(ctx, Config.K_LLM_BASE, Config.DEFAULT_LLM_BASE);
         String key = Config.get(ctx, Config.K_LLM_KEY, "");
         String model = Config.get(ctx, Config.K_LLM_MODEL, Config.DEFAULT_LLM_MODEL);
@@ -55,10 +58,10 @@ public class LlmClient {
         JSONObject body = new JSONObject();
         try {
             body.put("model", model);
-            body.put("messages", messages);
+            body.put("messages", fMessages);
             body.put("temperature", 0.3);
             body.put("max_tokens", 500);
-            if (tools != null && tools.length() > 0) {
+            if (!noTools && tools != null && tools.length() > 0) {
                 body.put("tools", tools);
                 body.put("tool_choice", "auto");
             }
@@ -86,9 +89,14 @@ public class LlmClient {
                 try (Response r = resp) {
                     String s = r.body() != null ? r.body().string() : "";
                     if (!r.isSuccessful()) {
+                        if (r.code() == 400 && !noTools && s != null && s.contains("tool_calls")) {
+                            // 历史里工具链断了：丢掉工具再问一次，先让人听到回答
+                            chat(ctx, fMessages, tools, flags | 2, cb);
+                            return;
+                        }
                         if (r.code() == 400 && !noThinking && url.contains("deepseek.com")) {
                             // 有些账号不接受 thinking 参数，去掉再试一次
-                            chat(ctx, messages, tools, true, cb);
+                            chat(ctx, fMessages, tools, flags | 1, cb);
                             return;
                         }
                         cb.onFail("大模型接口 " + r.code() + "\n地址 " + url
@@ -181,6 +189,46 @@ public class LlmClient {
         int b = t.lastIndexOf('}');
         if (a >= 0 && b > a) return t.substring(a, b + 1);
         return t;
+    }
+
+    /**
+     * 断链修复：assistant 说"我要调用工具"，后面必须紧跟每个 id 的 tool 回执；
+     * 缺一条整段就丢，否则接口直接 400。
+     */
+    private static JSONArray sanitize(JSONArray in) {
+        JSONArray out = new JSONArray();
+        if (in == null) return out;
+        int i = 0;
+        while (i < in.length()) {
+            JSONObject m = in.optJSONObject(i);
+            if (m == null) { i++; continue; }
+            String role = m.optString("role", "");
+            JSONArray tc = m.optJSONArray("tool_calls");
+            if ("assistant".equals(role) && tc != null && tc.length() > 0) {
+                java.util.Set<String> need = new java.util.HashSet<>();
+                for (int k = 0; k < tc.length(); k++) {
+                    JSONObject c = tc.optJSONObject(k);
+                    if (c != null) need.add(c.optString("id", ""));
+                }
+                java.util.Set<String> got = new java.util.HashSet<>();
+                int j = i + 1;
+                while (j < in.length()) {
+                    JSONObject t = in.optJSONObject(j);
+                    if (t == null || !"tool".equals(t.optString("role"))) break;
+                    got.add(t.optString("tool_call_id", ""));
+                    j++;
+                }
+                if (got.containsAll(need)) {
+                    for (int k = i; k < j; k++) out.put(in.optJSONObject(k));
+                }
+                i = j;
+                continue;
+            }
+            if ("tool".equals(role)) { i++; continue; }   // 游离回执，丢掉
+            out.put(m);
+            i++;
+        }
+        return out;
     }
 
     /** 半截 JSON 也能把正文抠出来，别让用户白等我一次 */
