@@ -131,6 +131,17 @@
             android:textSize="19sp" />
 
         <CheckBox
+            android:id="@+id/cbAutoArm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:text="打开即待命：直接按语音键说话（不用先按确认）"
+            android:textColor="@color/tv_btn_text"
+            android:textSize="19sp" />
+
+        <CheckBox
             android:id="@+id/cbAlwaysKeyboard"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

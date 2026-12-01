@@ -111,7 +111,8 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             tvAnswer.setText("先按遥控器的「菜单键」进设置，把 DeepSeek 的 Key 填上。\n填好回来，按确认键就能说话。");
             return;
         }
-        idle("按遥控器确认键，对着遥控器说出你要做什么");
+        if (Config.getBool(this, Config.K_AUTO_ARM, true)) armIme();
+        idle("直接按遥控器语音键说话 · 不用先按确认");
     }
 
     private String systemPrompt() {
@@ -136,6 +137,24 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
      * block：连输入法都关掉（会让小爱抢语音，一般别用）
      * always：允许键盘
      */
+    /** 让输入法待命：语音键这时会走输入法，而不是被小爱接走 */
+    private void armIme() {
+        if (etInput == null) return;
+        etInput.setFocusable(true);
+        etInput.setFocusableInTouchMode(true);
+        etInput.requestFocus();
+        if (android.os.Build.VERSION.SDK_INT >= 21) etInput.setShowSoftInputOnFocus(true);
+        etInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        etInput.postDelayed(() -> {
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(etInput, android.view.inputmethod.InputMethodManager.SHOW_FORCED);
+            }
+        }, 350);
+    }
+
     private void applyImePolicy() {
         if (etInput == null) return;
         String mode = Config.get(this, Config.K_KEY_MODE, "auto");
@@ -179,6 +198,12 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             return;
         }
         state = WORKING;
+        try {
+            android.view.inputmethod.InputMethodManager imm4 =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm4 != null) imm4.hideSoftInputFromWindow(etInput.getWindowToken(), 0);
+        } catch (Exception ignore) {
+        }
         ask(t);
     }
 

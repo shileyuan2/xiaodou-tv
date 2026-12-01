@@ -30,6 +30,8 @@ public class SettingsActivity extends Activity {
         etLlmModel.setText(Config.get(this, Config.K_LLM_MODEL, Config.DEFAULT_LLM_MODEL));
         etWake.setText(Config.get(this, Config.K_WAKE_WORDS, Config.DEFAULT_WAKE));
         etRepo.setText(Config.get(this, "update_repo", Updater.DEFAULT_SOURCE));
+        android.widget.CheckBox cbAutoArm = findViewById(R.id.cbAutoArm);
+        cbAutoArm.setChecked(Config.getBool(this, Config.K_AUTO_ARM, true));
         android.widget.CheckBox cbAlwaysKeyboard = findViewById(R.id.cbAlwaysKeyboard);
         String keyMode = Config.get(this, Config.K_KEY_MODE, "auto");
         cbAlwaysKeyboard.setChecked("always".equals(keyMode));
@@ -101,6 +103,7 @@ public class SettingsActivity extends Activity {
             Config.set(this, Config.K_LLM_MODEL, etLlmModel.getText().toString());
             Config.set(this, Config.K_WAKE_WORDS, etWake.getText().toString());
             Config.set(this, "update_repo", etRepo.getText().toString());
+            Config.setBool(this, Config.K_AUTO_ARM, cbAutoArm.isChecked());
             if (cbAlwaysKeyboard.isChecked()) Config.set(this, Config.K_KEY_MODE, "always");
             else if (cbBlockIme.isChecked()) Config.set(this, Config.K_KEY_MODE, "block");
             else Config.set(this, Config.K_KEY_MODE, "auto");

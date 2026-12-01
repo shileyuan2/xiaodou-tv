@@ -1,7 +1,7 @@
 {
-  "versionCode": 31,
-  "versionName": "4.9",
-  "apk": "release/xiaodou-v4.9.apk",
-  "changelog": "v4.9\n· 新增「电视麦克风 + DeepSeek 识别」实测：录 6 秒并真发给识别接口，出结论\n· 新增「环境探测」：查默认助手、识别服务、输入法、无障碍、角色权限\n· 新增「申请成为默认语音助手」，能申请就直接试",
-  "size": 962853
+  "versionCode": 32,
+  "versionName": "5.0",
+  "apk": "release/xiaodou-v5.0.apk",
+  "changelog": "v5.0\n· 打开 App 输入法自动待命：直接按语音键说话，不用先按确认\n· 收到文字后键盘自动收起\n· 设置里可关掉\"打开即待命\"",
+  "size": 962957
 }
