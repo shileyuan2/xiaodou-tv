@@ -37,6 +37,11 @@ public class LlmClient {
     }
 
     public static void chat(Context ctx, JSONArray messages, JSONArray tools, Cb cb) {
+        chat(ctx, messages, tools, false, cb);
+    }
+
+    private static void chat(Context ctx, JSONArray messages, JSONArray tools,
+                             boolean noThinking, Cb cb) {
         String base = Config.get(ctx, Config.K_LLM_BASE, Config.DEFAULT_LLM_BASE);
         String key = Config.get(ctx, Config.K_LLM_KEY, "");
         String model = Config.get(ctx, Config.K_LLM_MODEL, Config.DEFAULT_LLM_MODEL);
@@ -52,13 +57,13 @@ public class LlmClient {
             body.put("model", model);
             body.put("messages", messages);
             body.put("temperature", 0.3);
-            body.put("max_tokens", 800);
+            body.put("max_tokens", 500);
             if (tools != null && tools.length() > 0) {
                 body.put("tools", tools);
                 body.put("tool_choice", "auto");
             }
             // DeepSeek 官方默认开思考模式，电视上等不起，直接关掉
-            if (url.contains("deepseek.com")) {
+            if (!noThinking && url.contains("deepseek.com")) {
                 body.put("thinking", new JSONObject().put("type", "disabled"));
             }
         } catch (Exception ignored) {
@@ -81,25 +86,65 @@ public class LlmClient {
                 try (Response r = resp) {
                     String s = r.body() != null ? r.body().string() : "";
                     if (!r.isSuccessful()) {
-                        cb.onFail("大模型接口 " + r.code() + ": " + shortStr(s));
+                        if (r.code() == 400 && !noThinking && url.contains("deepseek.com")) {
+                            // 有些账号不接受 thinking 参数，去掉再试一次
+                            chat(ctx, messages, tools, true, cb);
+                            return;
+                        }
+                        cb.onFail("大模型接口 " + r.code() + "\n地址 " + url
+                                + "\n原文 " + shortStr(s));
                         return;
                     }
+                    String ct = r.header("Content-Type", "");
+                    String json = unwrap(s);
                     try {
-                        JSONObject o = new JSONObject(s);
-                        JSONObject msg = o.getJSONArray("choices")
-                                .getJSONObject(0).getJSONObject("message");
-                        String content = msg.optString("content", "");
+                        JSONObject o = new JSONObject(json);
+                        // 先看服务端是不是直接给了错误对象
+                        if (o.has("error") && !o.has("choices")) {
+                            cb.onFail("接口返回错误：" + shortStr(o.opt("error").toString()));
+                            return;
+                        }
+                        String content = null;
                         List<JSONObject> calls = new ArrayList<>();
-                        JSONArray tc = msg.optJSONArray("tool_calls");
-                        if (tc != null) {
-                            for (int i = 0; i < tc.length(); i++) {
-                                calls.add(tc.getJSONObject(i));
+                        if (o.has("choices")) {
+                            JSONObject c0 = o.getJSONArray("choices").getJSONObject(0);
+                            JSONObject msg = c0.optJSONObject("message");
+                            if (msg != null) {
+                                content = msg.optString("content", "");
+                                JSONArray tc = msg.optJSONArray("tool_calls");
+                                if (tc != null) for (int i = 0; i < tc.length(); i++) calls.add(tc.getJSONObject(i));
+                                if (content == null || content.isEmpty()) {
+                                    String rc = msg.optString("reasoning_content", "");
+                                    if (!rc.isEmpty()) content = rc;
+                                }
+                            } else {
+                                content = c0.optString("text", "");
+                            }
+                        } else if (o.has("output")) {
+                            // Responses 风格
+                            try {
+                                content = o.getJSONArray("output").getJSONObject(0)
+                                        .getJSONArray("content").getJSONObject(0).optString("text", "");
+                            } catch (Exception ignore) {
                             }
                         }
+                        if ((content == null || content.trim().isEmpty()) && calls.isEmpty()) {
+                            cb.onFail("接口有回应但没内容\n地址：" + url + "\nHTTP " + r.code()
+                                    + "\n原文：" + shortStr(json));
+                            return;
+                        }
                         if (content != null && content.trim().equals("null")) content = "";
-                        cb.onReply(content == null ? "" : content.trim(), calls, msg);
+                        cb.onReply(content == null ? "" : content.trim(), calls,
+                                o.has("choices") ? o.getJSONArray("choices").getJSONObject(0)
+                                        .optJSONObject("message") : new JSONObject());
                     } catch (Exception e) {
-                        cb.onFail("大模型结果解析失败: " + shortStr(s));
+                        String rescued = rescue(s);
+                        if (rescued != null && !rescued.trim().isEmpty()) {
+                            cb.onReply(rescued.trim(), new ArrayList<>(), new JSONObject());
+                            return;
+                        }
+                        cb.onFail("大模型结果解析失败\n地址：" + url + "\nHTTP " + r.code()
+                                + "\n类型：" + ct + "\n原文：" + shortStr(s));
                     }
                 }
             }
@@ -120,6 +165,75 @@ public class LlmClient {
         } catch (Exception e) {
             return new JSONObject();
         }
+    }
+
+    /** 有些服务端会用 SSE 或加前缀返回，这里把真正的 JSON 抠出来 */
+    private static String unwrap(String s) {
+        if (s == null) return "";
+        String t = s.trim();
+        if (t.startsWith("{")) return t;
+        int idx = t.lastIndexOf("data:");
+        if (idx >= 0) {
+            String tail = t.substring(idx + 5).trim();
+            if (tail.startsWith("{")) return tail;
+        }
+        int a = t.indexOf('{');
+        int b = t.lastIndexOf('}');
+        if (a >= 0 && b > a) return t.substring(a, b + 1);
+        return t;
+    }
+
+    /** 半截 JSON 也能把正文抠出来，别让用户白等我一次 */
+    private static String rescue(String s) {
+        if (s == null) return null;
+        // 1) 从最后一个 '}' 往回逐段截断重试
+        int end = s.lastIndexOf('}');
+        int guard = 0;
+        while (end > 0 && guard++ < 800) {
+            String cut = s.substring(0, end + 1);
+            try {
+                JSONObject o = new JSONObject(cut);
+                JSONObject first = o.optJSONArray("choices") == null ? null
+                        : o.getJSONArray("choices").optJSONObject(0);
+                if (first != null) {
+                    JSONObject msg = first.optJSONObject("message");
+                    if (msg != null) {
+                        String c = msg.optString("content", "");
+                        if (c != null && !c.trim().isEmpty() && !"null".equals(c)) return c;
+                    }
+                }
+            } catch (Exception ignore) {
+            }
+            end = s.lastIndexOf('}', end - 1);
+        }
+        // 2) 正则硬抠 "content":"…"（哪怕结尾被截断）
+        int i = s.indexOf("\"content\":\"");
+        if (i < 0) return null;
+        StringBuilder sb = new StringBuilder();
+        for (int j = i + 11; j < s.length(); j++) {
+            char c = s.charAt(j);
+            if (c == '\\') {
+                if (j + 1 >= s.length()) break;
+                char n = s.charAt(++j);
+                if (n == 'n') sb.append('\n');
+                else if (n == 't') sb.append('\t');
+                else if (n == 'r') sb.append('\r');
+                else if (n == 'u') {
+                    if (j + 4 < s.length()) {
+                        try {
+                            sb.append((char) Integer.parseInt(s.substring(j + 1, j + 5), 16));
+                            j += 4;
+                        } catch (Exception ignore) {
+                        }
+                    }
+                } else sb.append(n);
+            } else if (c == '"') {
+                break;
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     private static String shortStr(String s) {

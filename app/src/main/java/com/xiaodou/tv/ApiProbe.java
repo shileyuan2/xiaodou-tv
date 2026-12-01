@@ -84,6 +84,33 @@ public class ApiProbe {
                         .append("（多为地址写错或电视无网）\n结论：❌ 失败\n");
             }
 
+            // ---- 1b. 这把 Key 能用哪些模型 ----
+            sb.append("\n【这把 Key 可用的模型】\n");
+            try {
+                Request req = new Request.Builder().url(trim(llmBase) + "/models")
+                        .addHeader("Authorization", "Bearer " + trim(llmKey)).build();
+                try (Response r = HTTP.newCall(req).execute()) {
+                    String s = r.body() == null ? "" : r.body().string();
+                    if (r.isSuccessful()) {
+                        org.json.JSONArray arr = new JSONObject(s).optJSONArray("data");
+                        StringBuilder names = new StringBuilder();
+                        if (arr != null) {
+                            for (int i = 0; i < arr.length() && i < 20; i++) {
+                                String id = arr.optJSONObject(i).optString("id", "");
+                                if (!id.isEmpty()) names.append(id).append(i == arr.length() - 1 ? "" : "、");
+                            }
+                        }
+                        sb.append(names.length() == 0 ? "服务端没列出模型名" : names.toString()).append("\n");
+                        sb.append("（你现在填的：").append(llmModel).append("）\n");
+                    } else {
+                        sb.append("HTTP ").append(r.code()).append("  查不到模型列表：")
+                                .append(cut(s, 120)).append("\n");
+                    }
+                }
+            } catch (Exception e) {
+                sb.append("查模型列表失败：").append(e.getClass().getSimpleName()).append("\n");
+            }
+
             // ---- 2. 语音识别 ----
             sb.append("\n【语音识别】\n");
             long t1 = System.currentTimeMillis();
@@ -118,6 +145,39 @@ public class ApiProbe {
             } catch (Exception e) {
                 ok = false;
                 sb.append("请求没发出去：").append(e.getClass().getSimpleName()).append("\n结论：❌ 失败\n");
+            }
+
+            // ---- 3. 与 App 完全一致的请求（带工具），专门复现"解析失败" ----
+            sb.append("\n【正式对话（带工具，与 App 完全一致）】\n");
+            try {
+                JSONArray msgs2 = new JSONArray();
+                msgs2.put(new JSONObject().put("role", "user").put("content", "现在几点？"));
+                final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+                final String[] res = new String[2];   // 0=成功内容 1=错误
+                LlmClient.chat(ctx, msgs2, ToolExecutor.toolSchema(), new LlmClient.Cb() {
+                    public void onReply(String text, java.util.List<JSONObject> calls, JSONObject raw) {
+                        res[0] = (text == null || text.isEmpty() ? "(工具调用)" : text)
+                                + (calls != null && !calls.isEmpty() ? "  [工具×" + calls.size() + "]" : "");
+                        latch.countDown();
+                    }
+                    public void onFail(String err) {
+                        res[1] = err;
+                        latch.countDown();
+                    }
+                });
+                latch.await(45, TimeUnit.SECONDS);
+                if (res[1] != null) {
+                    ok = false;
+                    sb.append("结论：❌ 正式对话失败\n").append(res[1]).append("\n");
+                } else if (res[0] != null) {
+                    sb.append("结论：✅ 正式对话正常，回复：").append(cut(res[0], 120)).append("\n");
+                } else {
+                    ok = false;
+                    sb.append("结论：❌ 超时没返回\n");
+                }
+            } catch (Exception e) {
+                ok = false;
+                sb.append("结论：❌ ").append(e.getClass().getSimpleName()).append("\n");
             }
 
             final String rep = sb.toString();

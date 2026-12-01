@@ -1,6 +1,6 @@
 {
-  "versionCode": 19,
-  "versionName": "3.7",
-  "apk": "release/xiaodou-v3.7.apk",
-  "changelog": "v3.7\n· 说完话松手即自动提问，不再需要按任何键\n· 设置里新增「连接测试」：用当前填的 Key 真发一次请求，显示 HTTP 码、耗时、服务端原话，并直接判断 Key 对不对\n· 出错时会语音提示原因"
+  "versionCode": 21,
+  "versionName": "3.9",
+  "apk": "release/xiaodou-v3.9.apk",
+  "changelog": "v3.9\n· 修复\"解析失败\"：回答过长被截断时自动抢救正文，不再报错\n· 回复长度收紧到 500 token，更快出话\n· 400 错误自动去掉 thinking 参数重试一次\n· 连接测试新增\"正式对话\"一项，与 App 请求完全一致"
 }
