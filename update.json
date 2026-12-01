@@ -1,6 +1,6 @@
 {
-  "versionCode": 18,
-  "versionName": "3.6",
-  "apk": "release/xiaodou-v3.6.apk",
-  "changelog": "v3.6\n· 界面只留一个输入框，说话→转文字→自动回答→语音念出\n· 不再自动弹键盘，需要打字时自己点\n· 设置与更新收进菜单键弹窗，不再占主界面"
+  "versionCode": 19,
+  "versionName": "3.7",
+  "apk": "release/xiaodou-v3.7.apk",
+  "changelog": "v3.7\n· 说完话松手即自动提问，不再需要按任何键\n· 设置里新增「连接测试」：用当前填的 Key 真发一次请求，显示 HTTP 码、耗时、服务端原话，并直接判断 Key 对不对\n· 出错时会语音提示原因"
 }

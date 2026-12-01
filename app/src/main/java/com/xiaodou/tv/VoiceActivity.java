@@ -36,6 +36,9 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
 
     private TextView tvStatus, tvUser, tvAnswer, tvLog;
     private EditText etInput;
+    private final android.os.Handler autoSend = new android.os.Handler(android.os.Looper.getMainLooper());
+    private Runnable autoSendTask;
+    private boolean suppressAuto = false;
     private View dot;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService exec = Executors.newSingleThreadExecutor();
@@ -66,6 +69,18 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
                     (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             if (imm != null) imm.hideSoftInputFromWindow(etInput.getWindowToken(), 0);
         }, 300);
+        etInput.addTextChangedListener(new android.text.TextWatcher() {
+            public void afterTextChanged(android.text.Editable e) {
+                if (suppressAuto) return;
+                if (autoSendTask != null) autoSend.removeCallbacks(autoSendTask);
+                final String now = e.toString().trim();
+                if (now.isEmpty()) return;
+                autoSendTask = () -> send();
+                autoSend.postDelayed(autoSendTask, 1200);
+            }
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {}
+        });
         etInput.setOnKeyListener((v, key, ev) -> {
             if (ev.getAction() == KeyEvent.ACTION_DOWN) {
                 if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER
@@ -113,9 +128,19 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             idle("输入框是空的：按「🎤 语音输入」说话，或直接打字");
             return;
         }
+        suppressAuto = true;
         etInput.setText("");
-        tvUser.setText("「" + t + "」");
-        tvStatus.setText("想想…");
+        suppressAuto = false;
+        if (autoSendTask != null) autoSend.removeCallbacks(autoSendTask);
+        tvStatus.setText("正在问 DeepSeek…");
+        if (!Config.llmReady(this)) {
+            tvStatus.setText("没有 Key");
+            tvAnswer.setText("还没填 DeepSeek 的 Key。\n按菜单键 → 接口设置 → 把 Key 填上再来。");
+            TtsSpeaker.get(this).speak("还没有填 Key，按菜单键去设置里填一下。");
+            state = IDLE;
+            return;
+        }
+        state = WORKING;
         ask(t);
     }
 
@@ -160,11 +185,10 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             return;
         }
         final String clean = text.trim();
-        if (etInput != null) etInput.setText(clean);
-        tvUser.setText("「" + clean + "」");
-        tvStatus.setText("想想…");
+        state = IDLE;
         tvStatus.setText("已转成文字");
-        etInput.postDelayed(() -> send(), 300);
+        if (tvUser != null) tvUser.setText("");
+        if (etInput != null) etInput.setText(clean);
     }
 
     private void startListening() {
@@ -293,6 +317,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
                 ui.post(() -> {
                     tvStatus.setText("出错了");
                     tvAnswer.setText(err + "\n\n按确认键可以重新说一次。");
+                    TtsSpeaker.get(VoiceActivity.this).speak("出错了。");
                     state = IDLE;
                 });
             }

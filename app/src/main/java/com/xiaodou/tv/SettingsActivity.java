@@ -33,6 +33,29 @@ public class SettingsActivity extends Activity {
         android.widget.CheckBox cbRecord = findViewById(R.id.cbRecord);
         cbRecord.setChecked(Config.getBool(this, Config.K_FORCE_RECORD, false));
 
+        findViewById(R.id.btnTest).setOnClickListener(v -> {
+            final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
+                    .setTitle("连接测试")
+                    .setMessage("正在用界面上填的值真发一次请求…")
+                    .setCancelable(false)
+                    .setNegativeButton("关闭", null)
+                    .create();
+            dlg.show();
+            ApiProbe.run(this,
+                    etLlmBase.getText().toString(), etLlmKey.getText().toString(),
+                    etLlmModel.getText().toString(),
+                    etAsrBase.getText().toString(), etAsrKey.getText().toString(),
+                    (report, allOk) -> {
+                        if (dlg.isShowing()) dlg.dismiss();
+                        new android.app.AlertDialog.Builder(this)
+                                .setTitle(allOk ? "✅ 连接正常" : "❌ 有问题，看下面")
+                                .setMessage(report)
+                                .setPositiveButton("知道了", null)
+                                .show();
+                        App.log(this, "连接测试：\n" + report);
+                    });
+        });
+
         findViewById(R.id.btnSave).setOnClickListener(v -> {
             Config.set(this, Config.K_ASR_BASE, etAsrBase.getText().toString());
             Config.set(this, Config.K_ASR_KEY, etAsrKey.getText().toString());
