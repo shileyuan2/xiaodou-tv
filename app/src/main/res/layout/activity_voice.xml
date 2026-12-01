@@ -23,6 +23,7 @@
 
             <View
                 android:id="@+id/dot"
+            android:visibility="gone"
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:background="@drawable/bg_dot" />
@@ -44,10 +45,10 @@
             android:layout_marginTop="20dp"
             android:background="@drawable/bg_card"
             android:gravity="top|start"
-            android:hint="按遥控器语音键说话，说的会变成文字进这里；也可以直接打字"
+            android:hint="按语音键说话，说完自动回答"
             android:imeOptions="actionSend"
             android:inputType="textMultiLine"
-            android:minLines="2"
+            android:minLines="3"
             android:padding="20dp"
             android:singleLine="false"
             android:textColor="@color/tv_btn_text"
@@ -62,6 +63,7 @@
 
             <Button
                 android:id="@+id/btnVoice"
+            android:visibility="gone"
                 android:layout_width="0dp"
                 android:layout_height="64dp"
                 android:layout_weight="1"
@@ -74,6 +76,7 @@
 
             <Button
                 android:id="@+id/btnSend"
+            android:visibility="gone"
                 android:layout_width="0dp"
                 android:layout_height="64dp"
                 android:layout_marginLeft="14dp"
@@ -88,6 +91,7 @@
 
         <TextView
             android:id="@+id/tvUser"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
@@ -111,6 +115,7 @@
 
         <TextView
             android:id="@+id/tvLog"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
@@ -122,8 +127,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="语音键说话 · 确认键发送 · 菜单键设置 · 返回键退出"
+            android:text=""
             android:textColor="#5A6672"
-            android:textSize="18sp" />
+            android:textSize="0sp" />
     </LinearLayout>
 </FrameLayout>

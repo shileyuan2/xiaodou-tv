@@ -1,6 +1,6 @@
 {
-  "versionCode": 17,
-  "versionName": "3.5",
-  "apk": "release/xiaodou-v3.5.apk",
-  "changelog": "v3.5\n· 新增可打字输入框：语音键说的话直接变成文字进框\n· 转好文字按确认键（或自动）发给 DeepSeek\n· 也可直接打字，不依赖语音\n· 遥控器语音键/搜索键同样能触发识别"
+  "versionCode": 18,
+  "versionName": "3.6",
+  "apk": "release/xiaodou-v3.6.apk",
+  "changelog": "v3.6\n· 界面只留一个输入框，说话→转文字→自动回答→语音念出\n· 不再自动弹键盘，需要打字时自己点\n· 设置与更新收进菜单键弹窗，不再占主界面"
 }

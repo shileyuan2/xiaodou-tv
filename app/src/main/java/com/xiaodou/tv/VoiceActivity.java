@@ -61,6 +61,11 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         etInput = findViewById(R.id.etInput);
         findViewById(R.id.btnSend).setOnClickListener(v -> send());
         findViewById(R.id.btnVoice).setOnClickListener(v -> startSpeech());
+        etInput.postDelayed(() -> {
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) imm.hideSoftInputFromWindow(etInput.getWindowToken(), 0);
+        }, 300);
         etInput.setOnKeyListener((v, key, ev) -> {
             if (ev.getAction() == KeyEvent.ACTION_DOWN) {
                 if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER

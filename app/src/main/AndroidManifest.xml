@@ -27,6 +27,7 @@
         <activity
             android:name=".VoiceActivity"
             android:exported="true"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:theme="@style/VoiceTheme">
@@ -40,6 +41,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="false"
+            android:theme="@style/TvDialog"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
