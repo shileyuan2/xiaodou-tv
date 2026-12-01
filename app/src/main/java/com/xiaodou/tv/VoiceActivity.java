@@ -2,7 +2,9 @@ package com.xiaodou.tv;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.speech.RecognizerIntent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -42,6 +44,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
     private boolean destroyed = false;
 
     private static final int MAX_TOOL_ROUNDS = 4;
+    private static final int REQ_SPEECH = 101;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -63,7 +66,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             tvAnswer.setText("先按遥控器的「菜单键」进设置，把 DeepSeek 的 Key 填上。\n填好回来，按确认键就能说话。");
             return;
         }
-        idle("按遥控器确认键，说你要做什么");
+        idle("按遥控器确认键，对着遥控器说出你要做什么");
     }
 
     private String systemPrompt() {
@@ -83,6 +86,51 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
     }
 
     // ---------------- 听 ----------------
+    /** 优先用系统语音识别：电视的遥控器麦克风归系统管，让它认完把文字交给我们 */
+    private void startSpeech() {
+        if (destroyed) return;
+        if (Config.getBool(this, Config.K_FORCE_RECORD, false)) {
+            startListening();
+            return;
+        }
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN");
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "请说话");
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            state = WORKING;
+            tvStatus.setText("请对着遥控器说话…");
+            tvAnswer.setText("");
+            tvUser.setText("");
+            tvLog.setText("");
+            startActivityForResult(i, REQ_SPEECH);
+        } catch (ActivityNotFoundException e) {
+            tvStatus.setText("这台电视没有系统语音识别，改用应用内录音");
+            state = IDLE;
+            ui.postDelayed(this::startListening, 600);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_SPEECH) return;
+        String text = null;
+        if (res == RESULT_OK && data != null) {
+            ArrayList<String> list = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (list != null && !list.isEmpty()) text = list.get(0);
+        }
+        if (text == null || text.trim().isEmpty()) {
+            idle("没听清，再按一次确认键");
+            return;
+        }
+        final String clean = text.trim();
+        tvUser.setText("「" + clean + "」");
+        tvStatus.setText("想想…");
+        ask(clean);
+    }
+
     private void startListening() {
         if (destroyed) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
@@ -146,7 +194,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
                 ui.post(() -> {
                     state = IDLE;
                     tvStatus.setText("麦克风不可用");
-                    tvAnswer.setText(msg + "\n\n如果电视没有内置麦克风，这台电视就没法直接说话，需要外接麦克风或改用遥控器语音。");
+                    tvAnswer.setText(msg + "\n\n这台电视没有内置麦克风，应用内录音拿不到声音是正常的。\n按确认键走系统识别，用遥控器说话就行。");
                 });
             }
         });
@@ -240,7 +288,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
             case KeyEvent.KEYCODE_SPACE:
-                if (state == IDLE) startListening();
+                if (state == IDLE) startSpeech();
                 else if (state == LISTENING) stopListening();
                 return true;
             case KeyEvent.KEYCODE_MENU:

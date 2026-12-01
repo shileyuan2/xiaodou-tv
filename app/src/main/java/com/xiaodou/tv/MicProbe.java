@@ -115,7 +115,7 @@ public class MicProbe {
         if (any) {
             sb.append("有音源能收到声音，可以直接说话。");
         } else {
-            sb.append("全部是静音。这台电视没有把麦克风开放给普通应用——遥控器语音走的是系统私有通道，")
+            sb.append("全部是静音。这符合预期：电视本身没有内置麦克风，遥控器的声音走系统通道，应用拿不到。")
                     .append("这就是按确认键说话它听不见的原因。");
         }
         return sb.toString();

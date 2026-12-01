@@ -130,6 +130,17 @@
             android:textColorHint="#3A4552"
             android:textSize="19sp" />
 
+        <CheckBox
+            android:id="@+id/cbRecord"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:text="改用应用内录音（仅当电视自己带麦克风时才需要）"
+            android:textColor="@color/tv_btn_text"
+            android:textSize="19sp" />
+
         <Button
             android:focusable="true"
             android:focusableInTouchMode="false"

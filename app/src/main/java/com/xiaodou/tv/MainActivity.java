@@ -8,6 +8,11 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.content.Intent;
 import android.os.Bundle;
+import android.content.Intent;
+import android.content.pm.ResolveInfo;
+import android.speech.RecognizerIntent;
+
+import java.util.List;
 import android.view.KeyEvent;
 import android.widget.TextView;
 
@@ -79,7 +84,8 @@ public class MainActivity extends Activity {
                 .create();
         dlg.show();
         new Thread(() -> {
-            String rep = MicProbe.report(MicProbe.run());
+            String rep = "系统语音识别服务：" + recognizers() + "\n\n"
+                    + MicProbe.report(MicProbe.run());
             runOnUiThread(() -> {
                 dlg.dismiss();
                 new AlertDialog.Builder(this)
@@ -96,6 +102,24 @@ public class MainActivity extends Activity {
                         .show();
             });
         }, "mic-probe").start();
+    }
+
+    /** 电视上有没有能接收"说话转文字"的服务，有就不必自己录音 */
+    private String recognizers() {
+        try {
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            List<ResolveInfo> list = getPackageManager().queryIntentActivities(i, 0);
+            if (list == null || list.isEmpty()) return "没找到（只能自己录音）";
+            StringBuilder sb = new StringBuilder("找到 " + list.size() + " 个：");
+            for (ResolveInfo r : list) {
+                if (r.activityInfo == null) continue;
+                if (getPackageName().equals(r.activityInfo.packageName)) continue; // 跳过自己
+                sb.append("\n  · ").append(r.activityInfo.packageName);
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return "查询失败：" + e.getClass().getSimpleName();
+        }
     }
 
     @Override

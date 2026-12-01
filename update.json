@@ -1,6 +1,6 @@
 {
-  "versionCode": 14,
-  "versionName": "3.2",
-  "apk": "release/xiaodou-v3.2.apk",
-  "changelog": "v3.2\n· 遥控器焦点可见：选中按钮会亮起并有提示音\n· 修复设置页按钮几乎看不见的问题\n· 新增麦克风自检，用来判断电视能否录音"
+  "versionCode": 15,
+  "versionName": "3.3",
+  "apk": "release/xiaodou-v3.3.apk",
+  "changelog": "v3.3\n· 改用系统语音识别：按确认键后用遥控器说话，识别完直接交给 DeepSeek\n· 不再依赖电视自带麦克风（本来就没有）\n· 设置里保留\"应用内录音\"备用开关"
 }
