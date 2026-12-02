@@ -1,7 +1,7 @@
 {
-  "versionCode": 45,
-  "versionName": "7.0",
-  "apk": "release/xiaodou-v7.0.apk",
-  "size": 1334190,
-  "changelog": "7.0：问候语改为安装包内置音频，打开即响，不走网络不花钱"
+  "versionCode": 46,
+  "versionName": "7.1",
+  "apk": "release/xiaodou-v7.1.apk",
+  "size": 1334687,
+  "changelog": "7.1：记忆上限提到 400 条，存档改原子写入+备份，不再丢；启动会显示还记得多少轮"
 }
