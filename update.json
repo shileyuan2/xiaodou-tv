@@ -1,7 +1,7 @@
 {
-  "versionCode": 40,
-  "versionName": "6.5",
-  "apk": "release/xiaodou-v6.5.apk",
-  "size": 965379,
-  "changelog": "6.5 焦点守护循环：只要界面在前台，每秒把焦点和键盘按回输入框；发送不再清空输入框，改全选替换"
+  "versionCode": 41,
+  "versionName": "6.6",
+  "apk": "release/xiaodou-v6.6.apk",
+  "size": 966583,
+  "changelog": "6.6 对话有了记忆：最近 15 轮问答存到本地，关掉再打开接着聊；同一场对话里它自己的回答也进上下文；设置页可一键清空"
 }
