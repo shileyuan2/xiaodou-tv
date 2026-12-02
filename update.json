@@ -1,7 +1,7 @@
 {
-  "versionCode": 38,
-  "versionName": "6.3",
-  "apk": "release/xiaodou-v6.3.apk",
-  "size": 965210,
-  "changelog": "6.3 认清现实：键盘必须留着语音键才生效。移除无界面输入法，恢复系统键盘，回答区不再被空行占掉一半"
+  "versionCode": 39,
+  "versionName": "6.4",
+  "apk": "release/xiaodou-v6.4.apk",
+  "size": 965221,
+  "changelog": "6.4 改成不透明全屏窗口，键盘弹出时整页上移、回答完整可见；修复第二句起语音键失效"
 }
