@@ -1,7 +1,7 @@
 {
-  "versionCode": 36,
-  "versionName": "6.1",
-  "apk": "release/xiaodou-v6.1.apk",
-  "size": 964825,
-  "changelog": "6.1 修好应用内更新：APK 已放进仓库，镜像不再 404；新增 GitHub Release 直链兜底；下载失败会弹窗说明并可直接重试"
+  "versionCode": 37,
+  "versionName": "6.2",
+  "apk": "release/xiaodou-v6.2.apk",
+  "size": 965577,
+  "changelog": "6.2 窗口重新获得焦点就重新武装输入法；状态栏显示当前接管语音键的输入法，方便判断谁在抢麦"
 }
