@@ -1,7 +1,7 @@
 {
-  "versionCode": 35,
-  "versionName": "6.0",
-  "apk": "release/xiaodou-v6.0.apk",
-  "size": 964602,
-  "changelog": "6.0 内置无键盘输入法：语音可用、屏幕不再被键盘挡住；设置页可一键切换默认输入法"
+  "versionCode": 36,
+  "versionName": "6.1",
+  "apk": "release/xiaodou-v6.1.apk",
+  "size": 964825,
+  "changelog": "6.1 修好应用内更新：APK 已放进仓库，镜像不再 404；新增 GitHub Release 直链兜底；下载失败会弹窗说明并可直接重试"
 }
