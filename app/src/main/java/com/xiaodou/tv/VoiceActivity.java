@@ -129,7 +129,13 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             return;
         }
         armIme();
-        idle("直接按遥控器语音键说话 · 不用先按确认");
+        int rounds = 0;
+        for (JSONObject m : history) {
+            if ("user".equals(m.optString("role"))) rounds++;
+        }
+        idle(rounds > 0
+                ? "（还记得之前聊的 " + rounds + " 轮）\n直接按遥控器语音键说话 · 不用先按确认"
+                : "直接按遥控器语音键说话 · 不用先按确认");
     }
 
     private String systemPrompt() {
@@ -533,6 +539,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
     protected void onPause() {
         ui.removeCallbacks(keepArmed);
         stopGreeting();
+        HistoryStore.save(this, history);
         super.onPause();
     }
 
