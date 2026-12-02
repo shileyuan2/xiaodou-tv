@@ -1,7 +1,7 @@
 {
-  "versionCode": 37,
-  "versionName": "6.2",
-  "apk": "release/xiaodou-v6.2.apk",
-  "size": 965577,
-  "changelog": "6.2 窗口重新获得焦点就重新武装输入法；状态栏显示当前接管语音键的输入法，方便判断谁在抢麦"
+  "versionCode": 38,
+  "versionName": "6.3",
+  "apk": "release/xiaodou-v6.3.apk",
+  "size": 965210,
+  "changelog": "6.3 认清现实：键盘必须留着语音键才生效。移除无界面输入法，恢复系统键盘，回答区不再被空行占掉一半"
 }
