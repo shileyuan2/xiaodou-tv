@@ -37,6 +37,43 @@ public class HistoryStore {
         return new File(c.getFilesDir(), BAK);
     }
 
+    /** 外部私有目录里的镜像：内存储被清/写坏时还能捞回来 */
+    private static File mirrorDir(Context c) {
+        try {
+            File d = c.getExternalFilesDir("memory");
+            if (d != null) {
+                if (!d.exists()) d.mkdirs();
+                return d;
+            }
+        } catch (Throwable ignore) {
+        }
+        return null;
+    }
+
+    private static final String SNAP_PREFIX = "chat_history_";
+
+    /** 按天留快照，最多 10 份 */
+    private static void snapshot(Context c, byte[] data) {
+        try {
+            File dir = mirrorDir(c);
+            if (dir == null) return;
+            java.text.SimpleDateFormat f =
+                    new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.CHINA);
+            File snap = new File(dir, SNAP_PREFIX + f.format(new java.util.Date()) + ".json");
+            FileOutputStream o = new FileOutputStream(snap);
+            o.write(data);
+            o.flush();
+            o.getFD().sync();
+            o.close();
+            File[] all = dir.listFiles((d, n) -> n.startsWith(SNAP_PREFIX) && n.endsWith(".json"));
+            if (all != null && all.length > 10) {
+                java.util.Arrays.sort(all, (a, b) -> a.getName().compareTo(b.getName()));
+                for (int i = 0; i < all.length - 10; i++) all[i].delete();
+            }
+        } catch (Throwable ignore) {
+        }
+    }
+
     public static void save(Context c, List<JSONObject> history) {
         JSONArray arr = new JSONArray();
         try {
@@ -69,6 +106,18 @@ public class HistoryStore {
                 }
             } catch (Throwable ignore) {
             }
+            try {
+                File dir = mirrorDir(c);
+                if (dir != null) {
+                    FileOutputStream m = new FileOutputStream(new File(dir, FILE));
+                    m.write(data);
+                    m.flush();
+                    m.getFD().sync();
+                    m.close();
+                }
+                snapshot(c, data);
+            } catch (Throwable ignore) {
+            }
             if (!tmp.renameTo(target)) {
                 FileOutputStream direct = new FileOutputStream(target);
                 direct.write(data);
@@ -85,6 +134,38 @@ public class HistoryStore {
     public static List<JSONObject> load(Context c) {
         List<JSONObject> out = parse(file(c), c);
         if (out.isEmpty()) out = parse(bak(c), c);
+        if (out.isEmpty()) {
+            File dir = mirrorDir(c);
+            if (dir != null) out = parse(new File(dir, FILE), c);
+        }
+        if (out.isEmpty()) {
+            File dir = mirrorDir(c);
+            if (dir != null) {
+                File[] all = dir.listFiles((d, n) -> n.startsWith(SNAP_PREFIX) && n.endsWith(".json"));
+                if (all != null && all.length > 0) {
+                    java.util.Arrays.sort(all, (a, b) -> b.getName().compareTo(a.getName()));
+                    for (File f : all) {
+                        out = parse(f, c);
+                        if (!out.isEmpty()) break;
+                    }
+                }
+            }
+        }
+        if (!out.isEmpty()) {
+            // 自愈：把捞回来的内容写回主文件
+            File target = file(c);
+            if (!target.exists() || target.length() == 0) {
+                JSONArray arr = new JSONArray();
+                for (JSONObject m : out) arr.put(m);
+                try {
+                    FileOutputStream o = new FileOutputStream(target);
+                    o.write(arr.toString().getBytes(UTF8));
+                    o.flush();
+                    o.close();
+                } catch (Throwable ignore) {
+                }
+            }
+        }
         return out;
     }
 

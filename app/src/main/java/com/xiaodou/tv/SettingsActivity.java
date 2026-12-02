@@ -45,12 +45,18 @@ public class SettingsActivity extends Activity {
                         .setTitle("清空对话记录？")
                         .setMessage("清掉之后，它就不记得之前聊过什么了。")
                         .setPositiveButton("清空", (d, w) -> {
-                            HistoryStore.clear(this);
-                            App.log(this, "已清空对话记录");
                             new android.app.AlertDialog.Builder(this)
-                                    .setTitle("已清空")
-                                    .setMessage("下次打开就是全新的对话。")
-                                    .setPositiveButton("知道了", null).show();
+                                    .setTitle("再确认一次")
+                                    .setMessage("这会连备份一起删掉，删了找不回来。确定清空？")
+                                    .setPositiveButton("确定清空", (dd, ww) -> {
+                                        HistoryStore.clear(this);
+                                        App.log(this, "已清空对话记录");
+                                        new android.app.AlertDialog.Builder(this)
+                                                .setTitle("已清空")
+                                                .setMessage("下次打开就是全新的对话。")
+                                                .setPositiveButton("知道了", null).show();
+                                    })
+                                    .setNegativeButton("取消", null).show();
                         })
                         .setNegativeButton("取消", null).show());
 
