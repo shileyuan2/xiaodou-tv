@@ -1,7 +1,7 @@
 {
-  "versionCode": 39,
-  "versionName": "6.4",
-  "apk": "release/xiaodou-v6.4.apk",
-  "size": 965221,
-  "changelog": "6.4 改成不透明全屏窗口，键盘弹出时整页上移、回答完整可见；修复第二句起语音键失效"
+  "versionCode": 40,
+  "versionName": "6.5",
+  "apk": "release/xiaodou-v6.5.apk",
+  "size": 965379,
+  "changelog": "6.5 焦点守护循环：只要界面在前台，每秒把焦点和键盘按回输入框；发送不再清空输入框，改全选替换"
 }
