@@ -1,7 +1,7 @@
 {
-  "versionCode": 41,
-  "versionName": "6.6",
-  "apk": "release/xiaodou-v6.6.apk",
-  "size": 966583,
-  "changelog": "6.6 对话记忆：最近 30 条问答存到本地，关掉重开接着聊；回答也会进上下文；设置里可一键清空"
+  "versionCode": 42,
+  "versionName": "6.7",
+  "apk": "release/xiaodou-v6.7.apk",
+  "size": 969416,
+  "changelog": "6.7：顶部不再显示待命/输入法，改为每天一条古诗或格言，答完自动换一条"
 }
