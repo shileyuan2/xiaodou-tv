@@ -1,7 +1,7 @@
 {
-  "versionCode": 46,
-  "versionName": "7.1",
-  "apk": "release/xiaodou-v7.1.apk",
-  "size": 1334687,
-  "changelog": "7.1：记忆上限提到 400 条，存档改原子写入+备份，不再丢；启动会显示还记得多少轮"
+  "versionCode": 47,
+  "versionName": "7.2",
+  "apk": "release/xiaodou-v7.2.apk",
+  "size": 1335588,
+  "changelog": "7.2：记忆三重备份（主文件+备份+外部镜像+每日快照），清空需二次确认，读坏了自动自愈"
 }
