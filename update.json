@@ -1,7 +1,7 @@
 {
-  "versionCode": 43,
-  "versionName": "6.8",
-  "apk": "release/xiaodou-v6.8.apk",
-  "size": 1315952,
-  "changelog": "6.8：App 更名「小焦同学」；桌面图标换成小焦形象"
+  "versionCode": 44,
+  "versionName": "6.9",
+  "apk": "release/xiaodou-v6.9.apk",
+  "size": 1316089,
+  "changelog": "6.9：打开 App 小焦会先说一句「嘿，你好，我是小焦同学」"
 }
