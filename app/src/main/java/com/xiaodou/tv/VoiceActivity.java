@@ -495,6 +495,18 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         super.onResume();
         ui.removeCallbacks(keepArmed);
         ui.postDelayed(keepArmed, 300);
+        if (!greeted && Config.llmReady(this)) {
+            greeted = true;
+            ui.postDelayed(this::greet, 900);
+        }
+    }
+
+    /** 一打开就先自己开口，喊一声招呼 */
+    private void greet() {
+        if (destroyed || isFinishing()) return;
+        String hi = "嘿，你好，我是小焦同学";
+        if (tvUser != null) tvUser.setText("");
+        TtsSpeaker.get(this).speak(hi);
     }
 
     @Override
@@ -510,6 +522,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
     }
 
     private VoiceRouter.Sink routerSink;
+    private boolean greeted;
     private String curQuote;
 
     private String currentQuote() {
