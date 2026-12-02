@@ -1,7 +1,7 @@
 {
-  "versionCode": 42,
-  "versionName": "6.7",
-  "apk": "release/xiaodou-v6.7.apk",
-  "size": 969416,
-  "changelog": "6.7：顶部不再显示待命/输入法，改为每天一条古诗或格言，答完自动换一条"
+  "versionCode": 43,
+  "versionName": "6.8",
+  "apk": "release/xiaodou-v6.8.apk",
+  "size": 1315952,
+  "changelog": "6.8：App 更名「小焦同学」；桌面图标换成小焦形象"
 }
