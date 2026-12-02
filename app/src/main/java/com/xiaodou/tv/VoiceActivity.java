@@ -504,14 +504,35 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
     /** 一打开就先自己开口，喊一声招呼 */
     private void greet() {
         if (destroyed || isFinishing()) return;
-        String hi = "嘿，你好，我是小焦同学";
         if (tvUser != null) tvUser.setText("");
-        TtsSpeaker.get(this).speak(hi);
+        // 问候语是打进安装包里的本地音频：不联网、不花钱、开口即响
+        try {
+            greeter = android.media.MediaPlayer.create(this, R.raw.greeting);
+            if (greeter != null) {
+                greeter.setOnCompletionListener(mp -> {
+                    try { mp.release(); } catch (Throwable ignored) {}
+                    if (greeter == mp) greeter = null;
+                });
+                greeter.start();
+                return;
+            }
+        } catch (Throwable t) {
+            App.log(this, "问候语音频播放失败: " + t);
+        }
+        TtsSpeaker.get(this).speak("嘿，你好，我是小焦同学");
+    }
+
+    private void stopGreeting() {
+        if (greeter != null) {
+            try { greeter.stop(); greeter.release(); } catch (Throwable ignored) {}
+            greeter = null;
+        }
     }
 
     @Override
     protected void onPause() {
         ui.removeCallbacks(keepArmed);
+        stopGreeting();
         super.onPause();
     }
 
@@ -523,6 +544,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
 
     private VoiceRouter.Sink routerSink;
     private boolean greeted;
+    private android.media.MediaPlayer greeter;
     private String curQuote;
 
     private String currentQuote() {
