@@ -242,7 +242,14 @@ public class MainActivity extends Activity {
             @Override
             public void onFail(String err) {
                 pd.dismiss();
-                tvHint.setText("下载失败：" + err + "\n所有线路都试过了，可能是网络问题。");
+                tvHint.setText("下载失败：" + err);
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("下载失败")
+                        .setMessage("所有线路都试过了：" + err
+                                + "\n\n包没下全，直接取消安装，不会装坏。\n可以点「重试」再走一遍，或者用手机/飞书那边发来的 APK 手动装。")
+                        .setPositiveButton("重试", (d2, w2) -> startDownload(info))
+                        .setNegativeButton("取消", null)
+                        .show();
             }
         });
     }

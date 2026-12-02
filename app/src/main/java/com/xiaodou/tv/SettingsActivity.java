@@ -40,6 +40,40 @@ public class SettingsActivity extends Activity {
         android.widget.CheckBox cbRecord = findViewById(R.id.cbRecord);
         cbRecord.setChecked(Config.getBool(this, Config.K_FORCE_RECORD, false));
 
+        findViewById(R.id.btnClearHist).setOnClickListener(v ->
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("清空对话记录？")
+                        .setMessage("清掉之后，它就不记得之前聊过什么了。")
+                        .setPositiveButton("清空", (d, w) -> {
+                            HistoryStore.clear(this);
+                            App.log(this, "已清空对话记录");
+                            new android.app.AlertDialog.Builder(this)
+                                    .setTitle("已清空")
+                                    .setMessage("下次打开就是全新的对话。")
+                                    .setPositiveButton("知道了", null).show();
+                        })
+                        .setNegativeButton("取消", null).show());
+
+        findViewById(R.id.btnIme).setOnClickListener(v -> {
+            try {
+                android.view.inputmethod.InputMethodManager imm =
+                        (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showInputMethodPicker();
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("请选带电键盘的那个输入法")
+                        .setMessage("刚才弹出的是输入法选择框，选有「小豆语音助手」那一项。\n\n"
+                                + "这台电视的语音键必须配合键盘才生效：键盘不出现，按语音键就是小爱。\n\n"
+                                + "所以这里要选系统自带的输入法（会显示键盘的那个），不要选小豆。")
+                        .setPositiveButton("知道了", null).show();
+            } catch (Throwable t) {
+                App.log(this, "切换输入法失败: " + t);
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("这台电视没有输入法选择框")
+                        .setMessage("请到 系统设置 → 输入法/键盘 里手动选择「小豆语音助手」。")
+                        .setPositiveButton("知道了", null).show();
+            }
+        });
+
         findViewById(R.id.btnMicAsr).setOnClickListener(v -> {
             final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
                     .setTitle("正在录 6 秒")

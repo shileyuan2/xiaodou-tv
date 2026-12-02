@@ -175,6 +175,30 @@
             android:textSize="19sp" />
 
         <Button
+            android:id="@+id/btnClearHist"
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/tv_btn_bg"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:text="🧹 清空对话记录（让它忘掉以前的事）"
+            android:textColor="@color/tv_btn_text"
+            android:textSize="21sp" />
+
+        <Button
+            android:id="@+id/btnIme"
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/tv_btn_bg"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:text="⌨ 输入法选择（必须选系统键盘）"
+            android:textColor="@color/tv_btn_text"
+            android:textSize="21sp" />
+
+        <Button
             android:id="@+id/btnMicAsr"
             android:layout_width="match_parent"
             android:layout_height="72dp"

@@ -86,6 +86,12 @@ public class Updater {
             return l;
         }
         String raw = "https://raw.githubusercontent.com/" + repo + "/main/" + path;
+        if (path.endsWith(".apk")) {
+            String name = path.substring(path.lastIndexOf('/') + 1);
+            l.add("https://github.com/" + repo + "/releases/latest/download/" + name);
+            l.add("https://gh-proxy.com/https://github.com/" + repo + "/releases/latest/download/" + name);
+            l.add("https://ghproxy.net/https://github.com/" + repo + "/releases/latest/download/" + name);
+        }
         l.add("https://gh-proxy.com/" + raw);
         l.add("https://cdn.jsdelivr.net/gh/" + repo + "@main/" + path);
         l.add(raw);

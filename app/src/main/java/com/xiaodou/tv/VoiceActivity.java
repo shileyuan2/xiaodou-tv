@@ -74,11 +74,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             if (imm != null) imm.showSoftInput(etInput, android.view.inputmethod.InputMethodManager.SHOW_FORCED);
             return true;
         });
-        etInput.postDelayed(() -> {
-            android.view.inputmethod.InputMethodManager imm =
-                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-            if (imm != null) imm.hideSoftInputFromWindow(etInput.getWindowToken(), 0);
-        }, 300);
+        // 键盘必须留着：这台电视的语音键只有键盘在场时才走输入法
         etInput.addTextChangedListener(new android.text.TextWatcher() {
             public void afterTextChanged(android.text.Editable e) {
                 if (suppressAuto) return;
@@ -103,7 +99,28 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         });
         dot = findViewById(R.id.dot);
 
+        routerSink = text -> {
+            if (destroyed || isFinishing()) return;
+            suppressAuto = true;
+            etInput.setText(text);
+            suppressAuto = false;
+            tvStatus.setText("收到语音，正在问…");
+            if (autoSendTask != null) autoSend.removeCallbacks(autoSendTask);
+            autoSendTask = () -> send();
+            autoSend.postDelayed(autoSendTask, 400);
+        };
+        VoiceRouter.setSink(routerSink);
+
         history.add(LlmClient.systemMsg(systemPrompt()));
+        try {
+            List<JSONObject> old = HistoryStore.load(this);
+            if (!old.isEmpty()) {
+                history.addAll(old);
+                App.log(this, "已恢复历史对话 " + old.size() + " 条");
+            }
+        } catch (Throwable t) {
+            App.log(this, "恢复历史失败: " + t);
+        }
 
         if (!Config.llmReady(this) || !Config.asrReady(this)) {
             state = IDLE;
@@ -124,12 +141,25 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
                 + "用户说\"帮我调一下XX接口\"这类需求时，用 web_request 去请求。";
     }
 
+    /** 当前默认输入法是谁——决定语音键被谁接走 */
+    private String currentImeName() {
+        try {
+            String id = android.provider.Settings.Secure.getString(
+                    getContentResolver(), android.provider.Settings.Secure.DEFAULT_INPUT_METHOD);
+            if (id == null) return "没有输入法";
+            if (id.startsWith(getPackageName())) return "小豆输入法 ✓";
+            return "系统输入法";
+        } catch (Throwable t) {
+            return "输入法未知";
+        }
+    }
+
     private void idle(String hint) {
         state = IDLE;
-        tvStatus.setText("待命");
+        tvStatus.setText(currentQuote());
         if (hint != null) tvAnswer.setText(hint);
         dot.setAlpha(0.45f);
-        ui.postDelayed(this::armImeQuiet, 250);
+        ui.postDelayed(this::armIme, 200);
     }
 
     /**
@@ -172,8 +202,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             android.view.inputmethod.InputMethodManager imm =
                     (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             if (imm != null) {
-                imm.restartInput(etInput);
-                etInput.postDelayed(() -> imm.hideSoftInputFromWindow(etInput.getWindowToken(), 0), 120);
+                imm.showSoftInput(etInput, android.view.inputmethod.InputMethodManager.SHOW_FORCED);
             }
         } catch (Exception ignore) {
         }
@@ -184,10 +213,26 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         @Override
         public void run() {
             if (destroyed) return;
-            if (state == IDLE) armImeQuiet();
-            ui.postDelayed(this, 1500);
+            keepKeyboard();
+            ui.postDelayed(this, 1200);
         }
     };
+
+    /** 硬保证：焦点在输入框、键盘在场。语音键只在键盘在场时才有人接 */
+    private void keepKeyboard() {
+        if (etInput == null || !hasWindowFocus()) return;
+        if (!etInput.hasFocus()) {
+            etInput.requestFocus();
+        }
+        try {
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(etInput, android.view.inputmethod.InputMethodManager.SHOW_FORCED);
+            }
+        } catch (Throwable ignore) {
+        }
+    }
 
     private void applyImePolicy() {
         if (etInput == null) return;
@@ -204,10 +249,13 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             idle("输入框是空的：按「🎤 语音输入」说话，或直接打字");
             return;
         }
-        suppressAuto = true;
-        etInput.setText("");
-        suppressAuto = false;
         if (autoSendTask != null) autoSend.removeCallbacks(autoSendTask);
+        etInput.postDelayed(() -> {
+            try {
+                etInput.selectAll();   // 全选：下一句语音提交时会整体替换，既不清空也不打断输入法
+            } catch (Throwable ignore) {
+            }
+        }, 200);
         tvStatus.setText("正在问 DeepSeek…");
         if (!Config.llmReady(this)) {
             tvStatus.setText("没有 Key");
@@ -352,6 +400,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
     // ---------------- 想 + 做 ----------------
     private void ask(String text) {
         history.add(LlmClient.userMsg(text));
+        HistoryStore.save(this, history);
         callLlm(0);
     }
 
@@ -418,11 +467,18 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
 
     private void finishReply(String text) {
         if (destroyed) return;
+        try {
+            history.add(new JSONObject().put("role", "assistant").put("content", text));
+            HistoryStore.save(this, history);
+        } catch (Throwable ignore) {
+        }
         state = IDLE;
-        tvStatus.setText("小豆");
+        curQuote = Quotes.random(this, curQuote);
+        tvStatus.setText(curQuote);
         tvAnswer.setText(text);
         if (svAnswer != null) svAnswer.post(() -> svAnswer.fullScroll(android.view.View.FOCUS_DOWN));
         dot.setAlpha(0.45f);
+        if (tvStatus != null) tvStatus.setText(currentQuote());
         if (Config.getBool(this, Config.K_TTS, true)) {
             TtsSpeaker.get(this).speak(text);
         }
@@ -432,6 +488,33 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
         if (s == null) return "";
         s = s.replace("\n", " ");
         return s.length() > 60 ? s.substring(0, 60) + "…" : s;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ui.removeCallbacks(keepArmed);
+        ui.postDelayed(keepArmed, 300);
+    }
+
+    @Override
+    protected void onPause() {
+        ui.removeCallbacks(keepArmed);
+        super.onPause();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) armIme();
+    }
+
+    private VoiceRouter.Sink routerSink;
+    private String curQuote;
+
+    private String currentQuote() {
+        if (curQuote == null || curQuote.isEmpty()) curQuote = Quotes.next(this);
+        return curQuote;
     }
 
     // ---------------- 遥控器 ----------------
@@ -494,6 +577,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
     @Override
     protected void onDestroy() {
         ui.removeCallbacks(keepArmed);
+        VoiceRouter.clear(routerSink);
         destroyed = true;
         if (audio != null) {
             audio.stop();
