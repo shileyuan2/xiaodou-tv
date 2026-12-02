@@ -66,7 +66,7 @@ public class MicAsrTest {
                 AsrClient.recognize(ctx, pcm, new AsrClient.Cb() {
                     public void onText(String text) {
                         finish(cb, sb.toString() + "\n✅ 识别成功，内容是：\n「" + text + "」\n\n"
-                                + "结论：电视麦克风可用、识别可用 —— 可以做真正的替换方案（喊小豆同学就唤醒）。");
+                                + "结论：电视麦克风可用、识别可用 —— 可以做真正的替换方案（喊小焦同学就唤醒）。");
                     }
 
                     public void onFail(String err) {

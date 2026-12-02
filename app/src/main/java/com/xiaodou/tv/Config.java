@@ -27,7 +27,7 @@ public class Config {
     public static final String DEFAULT_ASR_MODEL = "deepseek-asr";
     public static final String DEFAULT_LLM_BASE = "https://api.deepseek.com";
     public static final String DEFAULT_LLM_MODEL = "deepseek-flash";
-    public static final String DEFAULT_WAKE = "小豆同学,小豆小豆,豆豆同学,小豆";
+    public static final String DEFAULT_WAKE = "小焦同学,小焦小焦,焦焦同学,小焦";
 
     public static SharedPreferences sp(Context c) {
         return c.getSharedPreferences(PREF, Context.MODE_PRIVATE);

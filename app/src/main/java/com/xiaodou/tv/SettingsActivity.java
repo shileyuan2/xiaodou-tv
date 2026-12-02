@@ -61,15 +61,15 @@ public class SettingsActivity extends Activity {
                 if (imm != null) imm.showInputMethodPicker();
                 new android.app.AlertDialog.Builder(this)
                         .setTitle("请选带电键盘的那个输入法")
-                        .setMessage("刚才弹出的是输入法选择框，选有「小豆语音助手」那一项。\n\n"
+                        .setMessage("刚才弹出的是输入法选择框，选有「小焦同学」那一项。\n\n"
                                 + "这台电视的语音键必须配合键盘才生效：键盘不出现，按语音键就是小爱。\n\n"
-                                + "所以这里要选系统自带的输入法（会显示键盘的那个），不要选小豆。")
+                                + "所以这里要选系统自带的输入法（会显示键盘的那个），不要选小焦。")
                         .setPositiveButton("知道了", null).show();
             } catch (Throwable t) {
                 App.log(this, "切换输入法失败: " + t);
                 new android.app.AlertDialog.Builder(this)
                         .setTitle("这台电视没有输入法选择框")
-                        .setMessage("请到 系统设置 → 输入法/键盘 里手动选择「小豆语音助手」。")
+                        .setMessage("请到 系统设置 → 输入法/键盘 里手动选择「小焦同学」。")
                         .setPositiveButton("知道了", null).show();
             }
         });

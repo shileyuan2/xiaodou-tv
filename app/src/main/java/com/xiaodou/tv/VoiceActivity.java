@@ -25,7 +25,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * 小豆语音助手 —— 唯一的界面。
+ * 小焦同学 —— 唯一的界面。
  *
  * 打开就等着你按遥控器确认键说话，说完自动断句、识别、问大模型、必要的话动手做事，然后念出来。
  * 不抢麦、不监听、不后台常驻：只在你按下的这几秒里录音。
@@ -133,7 +133,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
     }
 
     private String systemPrompt() {
-        return "你是装在小米电视上的语音助手，名字叫小豆。"
+        return "你是装在小米电视上的语音助手，名字叫小焦。"
                 + "用户通过语音和你交互，回答必须口语化、简短，一般不超过 40 个字，不要用 markdown、不要列点。"
                 + "当用户的要求需要在电视上实际执行动作时（打开应用、调音量、按遥控器、打开网页、调用接口、把文字输入到输入框），必须调用工具去做，做完用一句话告诉用户结果。"
                 + "如果只是聊天或问知识，直接回答。"
@@ -147,7 +147,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             String id = android.provider.Settings.Secure.getString(
                     getContentResolver(), android.provider.Settings.Secure.DEFAULT_INPUT_METHOD);
             if (id == null) return "没有输入法";
-            if (id.startsWith(getPackageName())) return "小豆输入法 ✓";
+            if (id.startsWith(getPackageName())) return "小焦输入法 ✓";
             return "系统输入法";
         } catch (Throwable t) {
             return "输入法未知";
@@ -556,7 +556,7 @@ public class VoiceActivity extends Activity implements ToolExecutor.Ui {
             if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) startListening();
             else {
                 tvStatus.setText("没有麦克风权限");
-                tvAnswer.setText("去 设置 → 应用 → 小豆语音助手 → 权限，把麦克风打开。");
+                tvAnswer.setText("去 设置 → 应用 → 小焦同学 → 权限，把麦克风打开。");
             }
         }
     }

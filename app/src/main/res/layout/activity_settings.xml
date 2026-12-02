@@ -111,7 +111,7 @@
             android:id="@+id/etWake"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:hint="小豆同学,小豆小豆"
+            android:hint="小焦同学,小焦小焦"
             android:inputType="text"
             android:textColor="@color/tv_btn_text"
             android:textColorHint="#3A4552"

@@ -213,7 +213,7 @@ public class MainActivity extends Activity {
         if (!Updater.canInstall(this)) {
             new AlertDialog.Builder(this)
                     .setTitle("需要安装权限")
-                    .setMessage("请允许小豆语音助手安装应用，回来后再点一次检查更新。")
+                    .setMessage("请允许小焦同学安装应用，回来后再点一次检查更新。")
                     .setPositiveButton("去开启", (d, w) -> Updater.openInstallPermission(this))
                     .setNegativeButton("取消", null)
                     .show();
