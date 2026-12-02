@@ -1,7 +1,7 @@
 {
-  "versionCode": 44,
-  "versionName": "6.9",
-  "apk": "release/xiaodou-v6.9.apk",
-  "size": 1316089,
-  "changelog": "6.9：打开 App 小焦会先说一句「嘿，你好，我是小焦同学」"
+  "versionCode": 45,
+  "versionName": "7.0",
+  "apk": "release/xiaodou-v7.0.apk",
+  "size": 1334190,
+  "changelog": "7.0：问候语改为安装包内置音频，打开即响，不走网络不花钱"
 }
